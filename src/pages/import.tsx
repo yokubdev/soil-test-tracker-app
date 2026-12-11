@@ -202,6 +202,11 @@ function ImportResult({ result }: { result: Done }) {
           )}
           .{superseded.length > 0 && ` ${superseded.length} earlier result(s) were replaced by newer reports.`}
         </p>
+        {record.preamble && (
+          <p className="text-sm text-muted-foreground">
+            Ignored {record.preamble.length} line(s) above the column headers: “{record.preamble.join(' / ')}”.
+          </p>
+        )}
       </CardHeader>
       <CardContent className="p-0">
         <Table>

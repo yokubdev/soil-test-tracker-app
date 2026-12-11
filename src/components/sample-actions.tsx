@@ -17,7 +17,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { DistanceWarning } from '@/components/distance-warning'
 import { parseMeasured } from '@/lib/domain/csv'
+import { validateResults } from '@/lib/domain/targets'
 import type { Sample, SampleResults } from '@/lib/domain/types'
 import { formatMeasured } from '@/lib/domain/units'
 import { useFieldName, useStore } from '@/lib/store'
@@ -72,19 +74,16 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
   )
   const parsed = EDITABLE.map(({ key, label }) => ({ key, label, result: parseMeasured(values[key]) }))
   const invalid = parsed.filter((p) => !p.result.ok)
+  const next: SampleResults = { ...sample.results }
+  for (const { key, result } of parsed) if (result.ok) next[key] = result.value
+  const rangeErrors = invalid.length ? [] : validateResults(next)
 
   const save = () => {
-    const results = { ...sample.results }
-    const changes: string[] = []
-    for (const { key, label, result } of parsed) {
-      if (!result.ok) return
-      if (formatMeasured(result.value) !== formatMeasured(sample.results[key])) {
-        changes.push(`${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(result.value)}`)
-        results[key] = result.value
-      }
-    }
+    const changes = EDITABLE.filter(({ key }) => formatMeasured(next[key], 2) !== formatMeasured(sample.results[key], 2)).map(
+      ({ key, label }) => `${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(next[key])}`,
+    )
     if (changes.length) {
-      dispatch({ type: 'editResults', sampleId: sample.id, results, detail: changes.join(', ') })
+      dispatch({ type: 'editResults', sampleId: sample.id, results: next, detail: changes.join(', ') })
       toast.success(`Updated ${sample.sampleId || sample.labNo}`, { description: changes.join(', ') })
     }
     onClose()
@@ -113,6 +112,7 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
             </div>
           ))}
         </div>
+        {rangeErrors.length > 0 && <p className="text-sm text-destructive">{rangeErrors.join('. ')}.</p>}
         {sample.history.length > 0 && (
           <div className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
             {sample.history.map((h, i) => (
@@ -126,7 +126,7 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={save} disabled={invalid.length > 0}>
+          <Button onClick={save} disabled={invalid.length > 0 || rangeErrors.length > 0}>
             Save
           </Button>
         </DialogFooter>
@@ -158,6 +158,7 @@ function MoveDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
           </DialogDescription>
         </DialogHeader>
         <FieldSelect value={target} onChange={setTarget} exclude={sample.fieldId} />
+        <DistanceWarning fieldId={target} point={sample} />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { DistanceWarning } from '@/components/distance-warning'
 import { FieldSelect } from '@/components/field-select'
 import { PageHeader } from '@/components/layout'
 import { Value } from '@/components/values'
@@ -16,6 +17,7 @@ const REASON_LABEL: Record<ReviewReason, string> = {
   'outside-fields': 'Outside all fields',
   'ambiguous-location': 'On a boundary line',
   'duplicate-lab-no': 'Duplicate lab number',
+  'changed-resend': 'Lab sent new values',
   superseded: 'Replaced by newer report',
   unreadable: "Couldn't read",
   'no-results': 'No results',
@@ -131,6 +133,11 @@ function ReviewCard({ item, source }: { item: ReviewItem; source: string }) {
             </Button>
           )}
         </div>
+        {d && item.status === 'open' && (
+          <div className="md:col-span-2">
+            <DistanceWarning fieldId={target} point={d} />
+          </div>
+        )}
         {item.suggestedFieldId && item.status === 'open' && (
           <p className="text-xs text-muted-foreground md:col-span-2">
             Suggested: <Link to={`/fields/${item.suggestedFieldId}`} className="underline">{fieldName(item.suggestedFieldId)}</Link>
