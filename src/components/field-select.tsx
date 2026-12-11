@@ -14,18 +14,20 @@ export function FieldSelect({
   onChange,
   exclude,
   className,
+  placeholder = 'Choose a field',
 }: {
   value: string | undefined
   onChange: (id: string) => void
   exclude?: string
   className?: string
+  placeholder?: string
 }) {
   const data = useData()
   const growers = [...new Set(data.fields.map((f) => f.grower))].sort()
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className={className}>
-        <SelectValue placeholder="Choose a field" />
+      <SelectTrigger className={className} aria-label={placeholder}>
+        <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
         {growers.map((g) => (
