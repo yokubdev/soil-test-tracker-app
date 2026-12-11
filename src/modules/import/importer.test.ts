@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fieldsFromGeoJSON } from 'modules/fields'
-import { importLabFile } from './importer'
 import type { ReviewItem, Sample } from 'types'
+import { importLabFile } from './importer'
 
 const fields = fieldsFromGeoJSON(JSON.parse(readFileSync('sample-data/fields.geojson', 'utf8')))
 const labFile = readFileSync('sample-data/lab_results_fall_2026.csv', 'utf8')

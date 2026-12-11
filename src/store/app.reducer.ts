@@ -1,11 +1,10 @@
 import type { FeatureCollection } from 'geojson'
-import { applyBoundaries } from 'modules/fields'
-import { distanceToField, fieldsFromGeoJSON, isUsableCoordinate } from 'modules/fields'
-import { notesFor, type ImportOutcome } from 'modules/import'
+import { applyBoundaries, distanceToField, fieldsFromGeoJSON, isUsableCoordinate } from 'modules/fields'
+import { type ImportSuccess, notesFor } from 'modules/import'
 import type { AppData, Field, ReviewItem, Sample, SampleResults } from 'types'
 
 export type Action =
-  | { type: 'import'; outcome: Extract<ImportOutcome, { ok: true }> }
+  | { type: 'import'; outcome: ImportSuccess }
   | { type: 'editResults'; sampleId: string; results: SampleResults; detail: string }
   | { type: 'move'; sampleId: string; fieldId: string; detail: string }
   | { type: 'delete'; sampleId: string }
