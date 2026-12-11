@@ -45,3 +45,17 @@
   font: inherit;
   background: hsl(var(--muted));
 }
+
+/* Field names drawn on the overview map. */
+.leaflet-tooltip.field-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
+}
+.leaflet-tooltip.field-label::before {
+  display: none;
+}
