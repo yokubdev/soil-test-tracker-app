@@ -12,11 +12,11 @@ import { formatUsDate } from '@/lib/domain/importer'
 import { needLabel, NUTRIENTS, targetText } from '@/lib/domain/targets'
 import { LB_PER_ACRE_PER_PPM } from '@/lib/domain/units'
 import { useFieldSummaries, useSeason } from '@/lib/season'
-import { useStore } from '@/lib/store'
+import { useData } from '@/lib/store'
 
 export function FieldPage() {
   const { id } = useParams()
-  const { data } = useStore()
+  const data = useData()
   const { season } = useSeason()
   const summary = useFieldSummaries().find((s) => s.field.id === id)
 

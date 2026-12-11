@@ -4,8 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { Providers, routes } from './app'
+import { useAppStore } from './lib/store'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  useAppStore.getState().dispatch({ type: 'reset' })
+})
 afterEach(cleanup)
 
 function renderAt(path: string) {
@@ -33,8 +37,8 @@ it('imports the lab file, then places a row from the review list', async () => {
   expect(await screen.findByRole('tab', { name: 'Open (2)' })).toBeTruthy()
 
   // It's persisted, so the office doesn't lose work on refresh.
-  const saved = JSON.parse(localStorage.getItem('soil-test-tracker:v1')!)
-  expect(saved.samples).toHaveLength(52)
+  const saved = JSON.parse(localStorage.getItem('soil-test-tracker')!)
+  expect(saved.state.data.samples).toHaveLength(52)
 })
 
 it('ranks fields on the needs attention page', async () => {

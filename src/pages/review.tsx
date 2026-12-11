@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ReviewItem, ReviewReason } from '@/lib/domain/types'
-import { useFieldName, useStore } from '@/lib/store'
+import { useData, useDispatch, useFieldName } from '@/lib/store'
 
 const REASON_LABEL: Record<ReviewReason, string> = {
   'no-location': 'No GPS point',
@@ -24,7 +24,7 @@ const REASON_LABEL: Record<ReviewReason, string> = {
 }
 
 export function ReviewPage() {
-  const { data } = useStore()
+  const data = useData()
   const [tab, setTab] = useState<'open' | 'dismissed'>('open')
   const items = data.review.filter((r) => r.status === tab).sort((a, b) => a.rowNumber - b.rowNumber)
   const fileName = (importId: string) => data.imports.find((i) => i.id === importId)?.fileName ?? 'an earlier import'
@@ -60,7 +60,7 @@ export function ReviewPage() {
 }
 
 function ReviewCard({ item, source }: { item: ReviewItem; source: string }) {
-  const { dispatch } = useStore()
+  const dispatch = useDispatch()
   const fieldName = useFieldName()
   const [target, setTarget] = useState(item.suggestedFieldId ?? undefined)
   const d = item.draft
