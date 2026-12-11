@@ -18,6 +18,7 @@ const REASON_LABEL: Record<ReviewReason, string> = {
   'ambiguous-location': 'On a boundary line',
   'duplicate-lab-no': 'Duplicate lab number',
   'changed-resend': 'Lab sent new values',
+  'field-removed': 'Field no longer exists',
   superseded: 'Replaced by newer report',
   unreadable: "Couldn't read",
   'no-results': 'No results',

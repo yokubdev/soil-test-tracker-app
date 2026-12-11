@@ -1,4 +1,5 @@
 import type { FeatureCollection } from 'geojson'
+import { applyBoundaries } from './domain/boundaries'
 import { distanceToField, fieldsFromGeoJSON, isUsableCoordinate } from './domain/fields'
 import { notesFor, type ImportOutcome } from './domain/importer'
 import type { AppData, Field, ReviewItem, Sample, SampleResults } from './domain/types'
@@ -14,6 +15,7 @@ export type Action =
   | { type: 'reopen'; reviewId: string }
   | { type: 'reset' }
   | { type: 'restoreBackup'; data: AppData }
+  | { type: 'replaceBoundaries'; fields: Field[] }
 
 export function initialData(boundaries: FeatureCollection): AppData {
   return {
@@ -26,7 +28,11 @@ export function initialData(boundaries: FeatureCollection): AppData {
   }
 }
 
-export function createReducer(boundaries: FeatureCollection, now: () => string = () => new Date().toISOString()) {
+export function createReducer(
+  boundaries: FeatureCollection,
+  now: () => string = () => new Date().toISOString(),
+  newId: () => string = () => crypto.randomUUID(),
+) {
   return function reducer(state: AppData, action: Action): AppData {
     switch (action.type) {
       case 'import': {
@@ -97,6 +103,8 @@ export function createReducer(boundaries: FeatureCollection, now: () => string =
         return initialData(boundaries)
       case 'restoreBackup':
         return action.data
+      case 'replaceBoundaries':
+        return applyBoundaries(state, action.fields, newId, new Date(now())).data
     }
   }
 }
