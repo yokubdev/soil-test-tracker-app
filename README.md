@@ -32,19 +32,19 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
 
 ## What I found in the data, and what the app does about it
 
-| In the file                                                                                                                           | What happens                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field names are inconsistent (`N 40`, `north40`, `CREEK BTM`, `creek bottom ` with a trailing space, `Home Pl.`, `Schoolhse`, blanks) | Samples are matched to fields by **GPS point inside the boundary**, not by name. Names are only used to flag disagreements and to suggest a field when there's no usable point.                                                        |
-| H26-011 is labelled `North 40` but its point is inside Creek Bottom (and its numbers look like Creek Bottom's)                        | Placed on Creek Bottom, with a note on the sample saying the label disagreed. Easy to move if the label was right.                                                                                                                     |
-| `Mill Lot W` / `Mill Lot E` rows, but one Mill Lot boundary (a two-part polygon)                                                      | Both parts count as Mill Lot. E/W is treated as a zone of the field.                                                                                                                                                                   |
-| H26-023 has coordinates `0, 0`                                                                                                        | Sent to review ("no usable GPS point"), with Home Place suggested from the label.                                                                                                                                                      |
-| H26-043's point is about 30 m outside the Ridge boundary                                                                              | Sent to review with Ridge suggested. Could be GPS drift or the boundary being slightly off; someone should decide.                                                                                                                     |
-| H26-010 appears twice: L2641010 (reported 10/22) and L2641054 (reported 10/29) with a different K                                     | Treated as a re-report: the later one is used, the earlier one goes to review showing what changed. The same rule applies across files.                                                                                                |
-| P and K are in **lb/A**; the targets are in **ppm**                                                                                   | Converted at **2 lb/A = 1 ppm** (standard 6–7" sample depth). The constant is in `src/lib/domain/units.ts`. Without it, Home Place's P and K and Creek Bottom's K would all look fine. Hovering a value shows the lab's original lb/A. |
-| P reported as `<10` on Schoolhouse                                                                                                    | Kept as "below detection" (`<5 ppm`), not turned into a number. It's below target either way.                                                                                                                                          |
-| Blank K on H26-051, blank Buffer pH / OM on many rows                                                                                 | Stored as missing, not zero. Averages only use samples that have a value.                                                                                                                                                              |
-| Acres missing from the boundaries file                                                                                                | Calculated from the boundary geometry.                                                                                                                                                                                                 |
-| BOM at the start of the file, CRLF line endings                                                                                       | Handled by the parser. Columns are found by name, so a reordered or renamed column (e.g. `Lab Number`, `P (ppm)`) still works.                                                                                                         |
+| In the file                                                                                                                           | What happens                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field names are inconsistent (`N 40`, `north40`, `CREEK BTM`, `creek bottom ` with a trailing space, `Home Pl.`, `Schoolhse`, blanks) | Samples are matched to fields by **GPS point inside the boundary**, not by name. Names are only used to flag disagreements and to suggest a field when there's no usable point.                                                             |
+| H26-011 is labelled `North 40` but its point is inside Creek Bottom (and its numbers look like Creek Bottom's)                        | Placed on Creek Bottom, with a note on the sample saying the label disagreed. Easy to move if the label was right.                                                                                                                          |
+| `Mill Lot W` / `Mill Lot E` rows, but one Mill Lot boundary (a two-part polygon)                                                      | Both parts count as Mill Lot. E/W is treated as a zone of the field.                                                                                                                                                                        |
+| H26-023 has coordinates `0, 0`                                                                                                        | Sent to review ("no usable GPS point"), with Home Place suggested from the label.                                                                                                                                                           |
+| H26-043's point is about 30 m outside the Ridge boundary                                                                              | Sent to review with Ridge suggested. Could be GPS drift or the boundary being slightly off; someone should decide.                                                                                                                          |
+| H26-010 appears twice: L2641010 (reported 10/22) and L2641054 (reported 10/29) with a different K                                     | Treated as a re-report: the later one is used, the earlier one goes to review showing what changed. The same rule applies across files.                                                                                                     |
+| P and K are in **lb/A**; the targets are in **ppm**                                                                                   | Converted at **2 lb/A = 1 ppm** (standard 6–7" sample depth). The constant is in `src/modules/targets/units.ts`. Without it, Home Place's P and K and Creek Bottom's K would all look fine. Hovering a value shows the lab's original lb/A. |
+| P reported as `<10` on Schoolhouse                                                                                                    | Kept as "below detection" (`<5 ppm`), not turned into a number. It's below target either way.                                                                                                                                               |
+| Blank K on H26-051, blank Buffer pH / OM on many rows                                                                                 | Stored as missing, not zero. Averages only use samples that have a value.                                                                                                                                                                   |
+| Acres missing from the boundaries file                                                                                                | Calculated from the boundary geometry.                                                                                                                                                                                                      |
+| BOM at the start of the file, CRLF line endings                                                                                       | Handled by the parser. Columns are found by name, so a reordered or renamed column (e.g. `Lab Number`, `P (ppm)`) still works.                                                                                                              |
 
 Rows that can't be read (text in a number column, impossible values like pH 65, no lab number, no pH/P/K at all) also go to review with the reason rather than disappearing.
 
@@ -65,7 +65,7 @@ To put pH, P and K on one scale, the shortfall is measured against the width of 
 
 With the fall 2026 file that gives: Schoolhouse (P very low), Home Place (P and K), Mill Lot (lime), Creek Bottom (K), North 40 (lime).
 
-This is a judgement call and easy to change (`needsAttention` in `src/lib/domain/summary.ts`). Two alternatives worth asking the client about: put lime first, since low pH ties up P and K and lime takes months to work; or weight by acres, if "first" means "most product to order".
+This is a judgement call and easy to change (`needsAttention` in `src/modules/summary/summary.ts`). Two alternatives worth asking the client about: put lime first, since low pH ties up P and K and lime takes months to work; or weight by acres, if "first" means "most product to order".
 
 ## Assumptions to confirm with Harrow
 
@@ -84,11 +84,22 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 
 ## Layout
 
+Feature logic lives in `modules/`, screens in `pages/`, and code imports from `src` by bare path (`modules/summary`, `components/ui/button`). See [CLAUDE.md](CLAUDE.md) for the conventions.
+
 ```
-src/lib/domain/   import, matching, targets and ranking: plain TypeScript, unit tested
-src/lib/state.ts  app state reducer (unit tested)
-src/lib/store.ts  zustand store, persisted to localStorage
-src/pages/        one file per screen
-src/components/   map, sample actions, shared bits; ui/ is shadcn/ui
-sample-data/      the files the client sent
+src/
+  modules/      feature logic, plain TypeScript with tests next to it
+    import/     CSV parsing and the import steps (parse, screen, resends, place)
+    fields/     boundaries, acres, point-in-polygon, GPS fixes
+    summary/    per-field averages, ranking, seasons, banner text
+    targets/    target ranges and lb/A to ppm
+    export/     CSV export and download
+    backup/     backup file in and out
+  store/        zustand store (persisted to localStorage) and its reducer
+  pages/        one folder per screen, with its page-only components
+  components/   shared components (map, samples, values); ui/ is shadcn/ui
+  layouts/      the app shell
+  types/        shared data types
+  config.ts     storage keys and map tile URLs
+sample-data/    the files the client sent
 ```

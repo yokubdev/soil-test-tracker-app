@@ -1,12 +1,18 @@
 /// <reference types="vitest/config" />
-import path from 'node:path'
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { '@': path.resolve(import.meta.dirname, './src') },
+    // Bare imports like `modules/summary` resolve from src, same as the tsconfig paths.
+    alias: [
+      {
+        find: /^(components|config|layouts|lib|modules|pages|store|types)(\/|$)/,
+        replacement: `${path.resolve(import.meta.dirname, 'src')}/$1$2`,
+      },
+    ],
   },
   build: {
     rolldownOptions: {
@@ -26,4 +32,4 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
   },
-})
+});
