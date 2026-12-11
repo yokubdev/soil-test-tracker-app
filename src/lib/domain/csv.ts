@@ -100,26 +100,36 @@ export function mapHeaders(headers: string[]): ParsedHeader {
 
 export interface CsvTable {
   headers: string[]
+  /** Non-blank lines above the header row (e.g. a report title the lab added). */
+  preamble: string[]
   /** Each row keyed by the original header text. */
   rows: { rowNumber: number; values: Record<string, string> }[]
 }
 
-/** Parse the lab file as-is: handles a UTF-8 BOM, CRLF line endings, quoted cells and blank lines. */
-export function parseCsv(text: string): CsvTable {
-  const clean = text.replace(/^﻿/, '')
-  const result = Papa.parse<string[]>(clean, { skipEmptyLines: false })
-  const all = result.data
-  const headers = (all[0] ?? []).map((h) => h.replace(/^﻿/, '').trim())
+/**
+ * Parse the lab file as-is: handles a UTF-8 BOM, CRLF line endings, quoted cells and blank lines.
+ * `isHeader` picks the header row when the lab puts title lines above it; defaults to the first line.
+ */
+export function parseCsv(text: string, isHeader?: (cells: string[]) => boolean): CsvTable {
+  const clean = text.replace(/^\uFEFF/, '')
+  const all = Papa.parse<string[]>(clean, { skipEmptyLines: false }).data
+  const found = isHeader ? all.slice(0, 20).findIndex((cells) => isHeader(cells.map((c) => c.trim()))) : 0
+  const headerAt = Math.max(found, 0)
+  const headers = (all[headerAt] ?? []).map((h) => h.trim())
+  const preamble = all
+    .slice(0, headerAt)
+    .filter((cells) => cells.some((c) => c.trim()))
+    .map((cells) => cells.filter(Boolean).join(' '))
   const rows: CsvTable['rows'] = []
-  for (let i = 1; i < all.length; i++) {
+  for (let i = headerAt + 1; i < all.length; i++) {
     const cells = all[i]
     if (cells.every((c) => c.trim() === '')) continue // truly blank line
     const values: Record<string, string> = {}
     headers.forEach((h, j) => (values[h] = cells[j] ?? ''))
-    // Spreadsheet row number: header is row 1.
+    // Spreadsheet row number (1-based), so the office can find it in Excel.
     rows.push({ rowNumber: i + 1, values })
   }
-  return { headers, rows }
+  return { headers, preamble, rows }
 }
 
 export type ValueParse = { ok: true; value: Measured | null } | { ok: false; error: string }

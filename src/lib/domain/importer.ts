@@ -1,5 +1,14 @@
 import { mapHeaders, parseCsv, parseDate, parseMeasured, parseNumber, REQUIRED_COLUMNS, type ColumnKey } from './csv'
-import { fieldsContaining, growerMatches, isUsableCoordinate, labelMatchesName, nearestField, suggestFieldByName } from './fields'
+import {
+  fieldsContaining,
+  growerMatches,
+  guessCoordinateFix,
+  isUsableCoordinate,
+  labelMatchesName,
+  nearestField,
+  suggestFieldByName,
+} from './fields'
+import { validateResults } from './targets'
 import type { Field, ImportRecord, ReviewItem, ReviewReason, Sample, SampleResults } from './types'
 import { formatMeasured, toPpm } from './units'
 
@@ -63,7 +72,10 @@ export function importLabFile(input: ImportInput): ImportOutcome {
   const newId = input.newId ?? defaultId
   const importId = newId()
 
-  const table = parseCsv(input.text)
+  const table = parseCsv(input.text, (cells) => {
+    const { columns } = mapHeaders(cells)
+    return REQUIRED_COLUMNS.every((c) => columns[c])
+  })
   if (table.headers.length === 0) return { ok: false, error: 'The file is empty.' }
   const header = mapHeaders(table.headers)
   const missing = REQUIRED_COLUMNS.filter((c) => !header.columns[c])
@@ -102,8 +114,7 @@ export function importLabFile(input: ImportInput): ImportOutcome {
     }
     const labNo = col(values, 'labNo').trim()
     if (!labNo) errors.push('no lab number')
-    if (results.pH && !results.pH.qualifier && (results.pH.value < 3 || results.pH.value > 10))
-      errors.push(`pH ${results.pH.value} is not a possible soil pH`)
+    errors.push(...validateResults(results))
     const latRaw = col(values, 'lat')
     const lngRaw = col(values, 'lng')
     const draft: Draft = {
@@ -148,8 +159,9 @@ export function importLabFile(input: ImportInput): ImportOutcome {
   }
 
   // ---- Pass 2: lab numbers already known, or repeated in this file --------------------------
+  const existingByLabNo = new Map(existingSamples.map((s) => [s.labNo, s]))
   const knownLabNos = new Set([
-    ...existingSamples.map((s) => s.labNo),
+    ...existingByLabNo.keys(),
     ...existingReview.filter((r) => r.draft).map((r) => r.draft!.labNo),
   ])
   const deleted = new Set(input.deletedLabNos ?? [])
@@ -163,6 +175,20 @@ export function importLabFile(input: ImportInput): ImportOutcome {
     }
     if (!d.results.pH && !d.results.pPpm && !d.results.kPpm) {
       toReview(p, 'no-results', 'The lab sent no pH, P or K for this sample.')
+      continue
+    }
+    const earlier = existingByLabNo.get(d.labNo)
+    const changes = earlier ? resultChanges(earlier.labResults ?? earlier.results, d.results) : []
+    if (earlier && changes.length) {
+      // Same lab number, different numbers: the lab corrected something. Don't drop it, and don't
+      // silently overwrite what the office may have edited either.
+      toReview(
+        p,
+        'changed-resend',
+        `Lab No ${d.labNo} is already in the tracker, but this file has different results: ${changes.join(', ')}. ` +
+          `Placing it replaces the earlier result.`,
+        fields.find((f) => f.id === earlier.fieldId) ?? null,
+      )
       continue
     }
     if (knownLabNos.has(d.labNo) || deleted.has(d.labNo)) {
@@ -251,6 +277,18 @@ export function importLabFile(input: ImportInput): ImportOutcome {
     }
     const hits = fieldsContaining(fields, d.lat, d.lng!)
     if (hits.length === 0) {
+      const fix = guessCoordinateFix(fields, d.lat, d.lng!)
+      if (fix) {
+        const original = `(${d.lat}, ${d.lng})`
+        p.draft = { ...d, lat: fix.lat, lng: fix.lng, notes: [`GPS corrected from ${original}: ${fix.what}.`] }
+        toReview(
+          p,
+          'outside-fields',
+          `The GPS point ${original} is outside every field, but ${fix.what}. Corrected, it falls inside ${fix.field.name}.${nameHint}`,
+          fix.field,
+        )
+        continue
+      }
       const near = nearestField(fields, d.lat, d.lng!)
       const nearText = near ? ` Nearest is ${near.field.name}, about ${Math.round(near.meters)} m away.` : ''
       toReview(
@@ -274,6 +312,7 @@ export function importLabFile(input: ImportInput): ImportOutcome {
     const notes = notesFor(d, field)
     const sample: Sample = {
       ...d,
+      labResults: d.results,
       notes,
       id: newId(),
       fieldId: field.id,
@@ -302,6 +341,7 @@ export function importLabFile(input: ImportInput): ImportOutcome {
     skipped: skippedLabNos.length,
     withNotes: samples.filter((s) => s.notes.length).length,
     skippedLabNos,
+    ...(table.preamble.length && { preamble: table.preamble }),
     supersededLabNos: superseded.map((s) => s.review.draft!.labNo),
   }
   return { ok: true, record, samples, review, superseded, rowLog }
@@ -312,7 +352,7 @@ export function notesFor(d: Draft, field: Field): string[] {
   const notes: string[] = []
   if (!d.fieldLabel) notes.push('The lab left the field name blank; placed by GPS.')
   else if (!labelMatchesName(d.fieldLabel, field.name))
-    notes.push(`The lab labelled this "${d.fieldLabel}", but the GPS point is inside ${field.name}.`)
+    notes.push(`The lab labelled this "${d.fieldLabel}", which doesn't match ${field.name}.`)
   if (d.growerLabel && !growerMatches(d.growerLabel, field.grower))
     notes.push(`The lab says grower "${d.growerLabel}", but ${field.name} belongs to ${field.grower}.`)
   const r = d.results
@@ -326,6 +366,11 @@ export function notesFor(d: Draft, field: Field): string[] {
 }
 
 function describeChanges(oldR: SampleResults, newR: SampleResults): string {
+  const changes = resultChanges(oldR, newR)
+  return changes.length ? ` Changed: ${changes.join(', ')}.` : ' Results are identical.'
+}
+
+function resultChanges(oldR: SampleResults, newR: SampleResults): string[] {
   const keys: [keyof SampleResults, string][] = [
     ['pH', 'pH'],
     ['bufferPH', 'Buffer pH'],
@@ -334,8 +379,7 @@ function describeChanges(oldR: SampleResults, newR: SampleResults): string {
     ['kPpm', 'K ppm'],
     ['cec', 'CEC'],
   ]
-  const changes = keys
-    .filter(([k]) => formatMeasured(oldR[k]) !== formatMeasured(newR[k]))
+  return keys
+    .filter(([k]) => formatMeasured(oldR[k], 2) !== formatMeasured(newR[k], 2))
     .map(([k, label]) => `${label} ${formatMeasured(oldR[k])} → ${formatMeasured(newR[k])}`)
-  return changes.length ? ` Changed: ${changes.join(', ')}.` : ' Results are identical.'
 }

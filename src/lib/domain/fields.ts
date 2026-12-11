@@ -73,6 +73,36 @@ export function nearestField(fields: Field[], lat: number, lng: number): { field
   return best
 }
 
+/** 0 if the point is inside the field, otherwise metres to its nearest edge. */
+export function distanceToField(field: Field, lat: number, lng: number): number {
+  if (fieldsContaining([field], lat, lng).length) return 0
+  return nearestField([field], lat, lng)?.meters ?? Infinity
+}
+
+/**
+ * Typical spreadsheet slips: latitude and longitude swapped, or a dropped minus sign.
+ * Returns the first fix that lands the point inside exactly one field.
+ */
+export function guessCoordinateFix(
+  fields: Field[],
+  lat: number,
+  lng: number,
+): { lat: number; lng: number; field: Field; what: string } | null {
+  const tries: [number, number, string][] = [
+    [lng, lat, 'latitude and longitude look swapped'],
+    [lat, -lng, 'the longitude looks like it lost its minus sign'],
+    [-lat, lng, 'the latitude looks like it gained a minus sign'],
+    [lng, -lat, 'latitude and longitude look swapped, and a minus sign is missing'],
+    [-lng, lat, 'latitude and longitude look swapped, and a minus sign is missing'],
+  ]
+  for (const [la, ln, what] of tries) {
+    if (!isUsableCoordinate(la, ln)) continue
+    const hits = fieldsContaining(fields, la, ln)
+    if (hits.length === 1) return { lat: la, lng: ln, field: hits[0], what }
+  }
+  return null
+}
+
 export function isUsableCoordinate(lat: number | null, lng: number | null): lat is number {
   if (lat == null || lng == null) return false
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false

@@ -54,3 +54,25 @@ export function targetText(n: Nutrient): string {
   const digits = n === 'pH' ? 1 : 0
   return `${t.min.toFixed(digits)}–${t.max.toFixed(digits)}${t.unit ? ` ${t.unit}` : ''}`
 }
+
+/** Values outside these ranges are typos, not soil. Used on import and when editing. */
+export function validateResults(r: {
+  pH: Measured | null
+  bufferPH: Measured | null
+  omPct: Measured | null
+  pPpm: Measured | null
+  kPpm: Measured | null
+  cec: Measured | null
+}): string[] {
+  const errors: string[] = []
+  const check = (m: Measured | null, label: string, min: number, max: number) => {
+    if (m && (m.value < min || m.value > max)) errors.push(`${label} ${m.value} is outside ${min}–${max}`)
+  }
+  check(r.pH, 'pH', 3, 10)
+  check(r.bufferPH, 'Buffer pH', 3, 10)
+  check(r.omPct, 'OM %', 0, 100)
+  check(r.pPpm, 'P', 0, 1000)
+  check(r.kPpm, 'K', 0, 2000)
+  check(r.cec, 'CEC', 0, 200)
+  return errors
+}

@@ -172,3 +172,70 @@ describe('deleted samples', () => {
     expect(out.rowLog.find((r) => r.labNo === 'L2641001')?.message).toMatch(/deleted earlier/)
   })
 })
+
+describe('messy files', () => {
+  const okRow = 'X1,S1,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,6.0,,3,60,250,12'
+
+  it('finds the header below a title line', () => {
+    const out = run(['Harrow Agronomy soil report,,,', 'Printed 10/22/2026', HEADER, okRow].join('\n'))
+    expect(out.samples).toHaveLength(1)
+    expect(out.samples[0].rowNumber).toBe(4)
+    expect(out.record.preamble).toEqual(['Harrow Agronomy soil report', 'Printed 10/22/2026'])
+  })
+
+  it('suggests a fix for swapped latitude and longitude', () => {
+    const out = run([HEADER, okRow.replace('40.131819,-88.659457', '-88.659457,40.131819')].join('\n'))
+    const r = out.review[0]
+    expect(r.reason).toBe('outside-fields')
+    expect(r.message).toMatch(/swapped/)
+    expect(fieldName(r.suggestedFieldId!)).toBe('North 40')
+    expect(r.draft).toMatchObject({ lat: 40.131819, lng: -88.659457 })
+  })
+
+  it('suggests a fix for a longitude missing its minus sign', () => {
+    const out = run([HEADER, okRow.replace('-88.659457', '88.659457')].join('\n'))
+    expect(out.review[0].message).toMatch(/minus sign/)
+    expect(fieldName(out.review[0].suggestedFieldId!)).toBe('North 40')
+  })
+
+  it('accounts for every row of a file full of junk', () => {
+    const junk = [
+      HEADER,
+      okRow,
+      ',,,,,,,,,,,,,,', // blank in every column: ignored as an empty line
+      'X2,,,,,,,,,,,,,,',
+      'X3,S3,?,?,?,abc,def,??,??,7,,,,,',
+      'X4,S4,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,6.1,,,"<",,',
+      'X5,S5,Okafor Farms,North 40,JT,40.131819,-88.659457',
+      okRow,
+      'X6,S6,Nobody,Nowhere,JT,10,10,10/3/2026,10/22/2026,6.1,,,40,200,',
+    ]
+    const out = run(junk.join('\n'))
+    const dataRows = junk.length - 2 // header + the all-blank line
+    expect(out.record.totalRows).toBe(dataRows)
+    expect(out.rowLog).toHaveLength(dataRows)
+    expect(out.samples.length + out.review.length + out.record.skipped).toBe(dataRows)
+    expect(out.rowLog.every((r) => r.message)).toBe(true)
+  })
+})
+
+describe('re-sent lab numbers', () => {
+  const first = run(labFile)
+
+  it('reviews a lab number that comes back with different results', () => {
+    const corrected = labFile.replace('L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,5.9', 'L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,6.4')
+    const out = run(corrected, { samples: first.samples, review: first.review })
+    expect(out.review).toHaveLength(1)
+    expect(out.review[0]).toMatchObject({ reason: 'changed-resend' })
+    expect(out.review[0].message).toMatch(/pH 5.9 → 6.4/)
+    expect(fieldName(out.review[0].suggestedFieldId!)).toBe('North 40')
+  })
+
+  it("doesn't flag samples the office edited when the same file comes in again", () => {
+    const edited = first.samples.map((s) =>
+      s.labNo === 'L2641001' ? { ...s, results: { ...s.results, pH: { value: 7.5 } } } : s,
+    )
+    const out = run(labFile, { samples: edited, review: first.review })
+    expect(out.review).toHaveLength(0)
+  })
+})

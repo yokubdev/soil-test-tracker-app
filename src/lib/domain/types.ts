@@ -47,6 +47,8 @@ export interface Sample {
   dateSampled: string | null // ISO yyyy-mm-dd
   reportDate: string | null
   results: SampleResults
+  /** Results exactly as the lab sent them, kept when the office edits `results`. */
+  labResults?: SampleResults
   /** How the sample got onto its field. */
   assignment: 'location' | 'manual'
   /** Things the office should know about this row, e.g. the lab's field name disagrees with the GPS point. */
@@ -62,6 +64,7 @@ export type ReviewReason =
   | 'outside-fields'
   | 'ambiguous-location'
   | 'duplicate-lab-no'
+  | 'changed-resend'
   | 'superseded'
   | 'unreadable'
   | 'no-results'
@@ -89,6 +92,8 @@ export interface ImportRecord {
   toReview: number
   skipped: number
   withNotes: number
+  /** Lines above the header row that aren't data, e.g. a report title. */
+  preamble?: string[]
   /** Lab numbers that were already in the system and therefore not imported again. */
   skippedLabNos: string[]
   /** Existing samples that a newer report in this file replaced (moved to review). */
