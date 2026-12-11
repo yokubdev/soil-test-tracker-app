@@ -1,14 +1,17 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Info } from 'lucide-react'
+import { ArrowLeft, Download, Info } from 'lucide-react'
 import { FieldMap } from '@/components/lazy-map'
 import { PageHeader } from '@/components/layout'
 import { SampleActions } from '@/components/sample-actions'
 import { NeedBadge, Value } from '@/components/values'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { samplesCsv } from '@/lib/domain/export'
 import { formatUsDate } from '@/lib/domain/importer'
+import { downloadFile, fileSlug } from '@/lib/download'
 import { needLabel, NUTRIENTS, targetText } from '@/lib/domain/targets'
 import { LB_PER_ACRE_PER_PPM } from '@/lib/domain/units'
 import { useFieldSummaries, useSeason } from '@/lib/season'
@@ -50,10 +53,24 @@ export function FieldPage() {
           </>
         }
       >
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
           {needs.map((n) => (
             <NeedBadge key={n} nutrient={n} />
           ))}
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            disabled={samples.length === 0}
+            onClick={() =>
+              downloadFile(
+                `${fileSlug(field.grower, field.name, season)}.csv`,
+                samplesCsv(sorted, () => field.name),
+              )
+            }
+          >
+            <Download /> Export samples
+          </Button>
         </div>
       </PageHeader>
 

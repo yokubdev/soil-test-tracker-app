@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Download } from 'lucide-react'
 import { PageHeader } from '@/components/layout'
 import { NeedBadge, Value } from '@/components/values'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { needsAttentionCsv } from '@/lib/domain/export'
 import { needsAttention } from '@/lib/domain/summary'
+import { downloadFile, fileSlug } from '@/lib/download'
 import { needLabel, NUTRIENTS, targetText } from '@/lib/domain/targets'
 import type { Nutrient } from '@/lib/domain/types'
 import { round } from '@/lib/domain/units'
@@ -44,7 +47,21 @@ export function AttentionPage() {
 
   return (
     <>
-      <PageHeader title={`Needs attention · ${season}`} />
+      <PageHeader title={`Needs attention · ${season}`}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={ranked.length === 0}
+          onClick={() =>
+            downloadFile(
+              `${fileSlug('needs-attention', filter === 'all' ? null : needLabel(filter), season)}.csv`,
+              needsAttentionCsv(ranked),
+            )
+          }
+        >
+          <Download /> Export CSV
+        </Button>
+      </PageHeader>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {NUTRIENTS.map((n) => {
