@@ -23,6 +23,7 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
   - skipped because that lab number is already in the tracker (so importing the same file twice is safe).
 - **Needs attention** – fields below target this season, ranked (rule below). Filter by lime / phosphorus / potash. Fields that are fine on average but have some low samples are listed separately as "low spots", so a single bad corner isn't hidden by the average.
 - **Fields** – map and table of every field. Each field page shows grower, acres, averages vs. targets, how many samples are low, a map of the sample points, and every sample's results with low values in red.
+- **Export** – the needs-attention list (as filtered) and each field's samples download as CSV that opens cleanly in Excel.
 - **Fixing mistakes** – edit a sample's results, move it to another field, or delete it (with undo). Edits and moves are recorded on the sample.
 - **To review** – place a row on a field in one click, or dismiss it. Dismissed rows stay visible under the Dismissed tab.
 
@@ -75,7 +76,6 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 
 - Shared storage (a small backend or a hosted DB) so more than one computer sees the same data, with sign-in. Right now each browser has its own copy.
 - Upload updated field boundaries from the mapping program, and re-check samples against them.
-- Export the needs-attention list to CSV/PDF for the samplers and spreadsheets.
 - Backup/restore of the data as a file; localStorage holds roughly 5 MB, which is several seasons for 400 fields but not unlimited.
 - Application rate suggestions (lime by buffer pH, P/K build-up) once Harrow confirms which university guide tables they use.
 - Year-over-year trends per field once there's more than one season.
