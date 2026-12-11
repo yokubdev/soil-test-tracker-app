@@ -103,6 +103,13 @@ describe('app state', () => {
     expect(state.review.find((r) => r.id === id)?.status).toBe('open')
   })
 
+  it('restores a backup in place of the current data', () => {
+    const backup = structuredClone(state)
+    state = reducer(state, { type: 'reset' })
+    state = reducer(state, { type: 'restoreBackup', data: backup })
+    expect(state).toEqual(backup)
+  })
+
   it('reset keeps the field boundaries', () => {
     state = reducer(state, { type: 'reset' })
     expect(state.samples).toHaveLength(0)

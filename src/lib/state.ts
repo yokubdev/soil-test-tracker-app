@@ -13,6 +13,7 @@ export type Action =
   | { type: 'dismiss'; reviewId: string }
   | { type: 'reopen'; reviewId: string }
   | { type: 'reset' }
+  | { type: 'restoreBackup'; data: AppData }
 
 export function initialData(boundaries: FeatureCollection): AppData {
   return {
@@ -94,6 +95,8 @@ export function createReducer(boundaries: FeatureCollection, now: () => string =
         return setReviewStatus(state, action.reviewId, 'open')
       case 'reset':
         return initialData(boundaries)
+      case 'restoreBackup':
+        return action.data
     }
   }
 }

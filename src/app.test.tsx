@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { Providers, routes } from './app'
+import { createBackup } from './lib/domain/backup'
 import { useAppStore } from './lib/store'
 
 beforeEach(() => {
@@ -72,4 +73,21 @@ it('lists fields with low spots separately from the ranked list', async () => {
   const card = (await screen.findByText(/but with low spots/)).closest('[class*="rounded"]') as HTMLElement
   expect(within(card).getByText('Ridge')).toBeTruthy()
   expect(within(card).getByText(/1 of 9 samples below target/)).toBeTruthy()
+})
+
+it('restores a backup after a reset', async () => {
+  const user = userEvent.setup()
+  renderAt('/import')
+  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  const backup = createBackup(useAppStore.getState().data)
+
+  await user.click(screen.getByRole('button', { name: 'Reset all data…' }))
+  await user.click(screen.getByRole('button', { name: 'Reset' }))
+  expect(useAppStore.getState().data.samples).toHaveLength(0)
+
+  const input = document.querySelector<HTMLInputElement>('input[accept=".json,application/json"]')!
+  await user.upload(input, new File([backup], 'backup.json', { type: 'application/json' }))
+  expect(await screen.findByText(/has 51 samples on 6 fields/)).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: 'Restore' }))
+  expect(useAppStore.getState().data.samples).toHaveLength(51)
 })
