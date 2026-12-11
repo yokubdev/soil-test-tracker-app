@@ -13,6 +13,7 @@ import { importLabFile, type ImportOutcome, type RowLogEntry } from '@/lib/domai
 import { useData, useDispatch, useFieldName } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import exampleCsv from '../../sample-data/lab_results_fall_2026.csv?raw'
+import demo2024Csv from '../../sample-data/demo_fall_2024.csv?raw'
 
 type Done = Extract<ImportOutcome, { ok: true }>
 
@@ -77,6 +78,13 @@ export function ImportPage() {
           <Button onClick={() => input.current?.click()}>Choose file</Button>
           <Button variant="outline" onClick={() => run(exampleCsv, 'lab_results_fall_2026.csv')}>
             Use the fall 2026 file
+          </Button>
+          <Button
+            variant="ghost"
+            title="Made-up results for the same fields, to try the season picker and trend charts"
+            onClick={() => run(demo2024Csv, 'demo_fall_2024.csv')}
+          >
+            Add a demo 2024 season
           </Button>
         </div>
         <input

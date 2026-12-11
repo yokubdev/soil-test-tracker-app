@@ -3,6 +3,7 @@ import { ArrowLeft, Download, Info } from 'lucide-react'
 import { FieldMap } from '@/components/lazy-map'
 import { PageHeader } from '@/components/layout'
 import { SampleActions } from '@/components/sample-actions'
+import { TrendChart } from '@/components/trend-chart'
 import { NeedBadge, Value } from '@/components/values'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { samplesCsv } from '@/lib/domain/export'
 import { formatUsDate } from '@/lib/domain/importer'
+import { fieldTrend } from '@/lib/domain/summary'
 import { downloadFile, fileSlug } from '@/lib/download'
 import { needLabel, NUTRIENTS, targetText } from '@/lib/domain/targets'
 import { LB_PER_ACRE_PER_PPM } from '@/lib/domain/units'
@@ -37,6 +39,7 @@ export function FieldPage() {
   const { field, samples, nutrients, needs } = summary
   const sorted = [...samples].sort((a, b) => (a.sampleId || a.labNo).localeCompare(b.sampleId || b.labNo))
   const neighbours = data.fields.filter((f) => f.grower === field.grower)
+  const trend = fieldTrend(data.samples.filter((s) => s.fieldId === field.id))
 
   return (
     <>
@@ -110,6 +113,24 @@ export function FieldPage() {
           <FieldMap fields={neighbours} samples={samples} focusId={field.id} className="h-full min-h-[300px]" />
         </Card>
       </div>
+
+      <Card className="mb-6">
+        <CardContent className="p-4">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2 className="font-semibold">Over the years</h2>
+            <span className="text-xs text-muted-foreground">
+              {trend.length < 2
+                ? 'Only one season so far. Import another year to see the trend.'
+                : `Field average per season · shaded band is the target`}
+            </span>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {NUTRIENTS.map((n) => (
+              <TrendChart key={n} points={trend} nutrient={n} />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <Table>
