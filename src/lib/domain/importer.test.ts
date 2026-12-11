@@ -23,7 +23,8 @@ const run = (text: string, existing: { samples?: Sample[]; review?: ReviewItem[]
   return out
 }
 
-const HEADER = 'Lab No,Sample ID,Grower,Field,Sampled By,Latitude,Longitude,Date Sampled,Report Date,pH,Buffer pH,OM (%),P (lb/A),K (lb/A),CEC (meq/100g)'
+const HEADER =
+  'Lab No,Sample ID,Grower,Field,Sampled By,Latitude,Longitude,Date Sampled,Report Date,pH,Buffer pH,OM (%),P (lb/A),K (lb/A),CEC (meq/100g)'
 
 describe('importing the fall 2026 lab file', () => {
   const out = run(labFile)
@@ -98,7 +99,10 @@ describe('importing the fall 2026 lab file', () => {
 })
 
 describe('importer edge cases', () => {
-  const row = (labNo: string, extra: Partial<Record<'lat' | 'lng' | 'pH' | 'P' | 'K' | 'report' | 'sid', string>> = {}) =>
+  const row = (
+    labNo: string,
+    extra: Partial<Record<'lat' | 'lng' | 'pH' | 'P' | 'K' | 'report' | 'sid', string>> = {},
+  ) =>
     [
       labNo,
       extra.sid ?? `S-${labNo}`,
@@ -118,7 +122,13 @@ describe('importer edge cases', () => {
     ].join(',')
 
   it('rejects a file without the columns it needs', () => {
-    const out = importLabFile({ text: 'Name,Value\na,1', fileName: 'x.csv', fields, existingSamples: [], existingReview: [] })
+    const out = importLabFile({
+      text: 'Name,Value\na,1',
+      fileName: 'x.csv',
+      fields,
+      existingSamples: [],
+      existingReview: [],
+    })
     expect(out.ok).toBe(false)
   })
 
@@ -223,7 +233,10 @@ describe('re-sent lab numbers', () => {
   const first = run(labFile)
 
   it('reviews a lab number that comes back with different results', () => {
-    const corrected = labFile.replace('L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,5.9', 'L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,6.4')
+    const corrected = labFile.replace(
+      'L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,5.9',
+      'L2641001,H26-001,Okafor Farms,North 40,JT,40.131819,-88.659457,10/3/2026,10/22/2026,6.4',
+    )
     const out = run(corrected, { samples: first.samples, review: first.review })
     expect(out.review).toHaveLength(1)
     expect(out.review[0]).toMatchObject({ reason: 'changed-resend' })

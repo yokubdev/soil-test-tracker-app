@@ -23,7 +23,10 @@ export function FieldPage() {
   if (!summary) {
     return (
       <p className="text-muted-foreground">
-        That field doesn't exist. <Link to="/fields" className="underline">Back to fields</Link>
+        That field doesn't exist.{' '}
+        <Link to="/fields" className="underline">
+          Back to fields
+        </Link>
       </p>
     )
   }
@@ -34,7 +37,10 @@ export function FieldPage() {
 
   return (
     <>
-      <Link to="/fields" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/fields"
+        className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" /> Fields
       </Link>
       <PageHeader
@@ -162,8 +168,8 @@ export function FieldPage() {
         </Table>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">
-        Red values are below target. P and K converted from the lab's lb/A at {LB_PER_ACRE_PER_PPM} lb/A = 1 ppm; hover a
-        value to see the original.
+        Red values are below target. P and K converted from the lab's lb/A at {LB_PER_ACRE_PER_PPM} lb/A = 1 ppm; hover
+        a value to see the original.
       </p>
     </>
   )

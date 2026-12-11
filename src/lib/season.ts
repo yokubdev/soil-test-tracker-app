@@ -17,7 +17,13 @@ export function useFieldSummaries(): FieldSummary[] {
   const samples = useAppStore((s) => s.data.samples)
   const { season } = useSeason()
   return useMemo(
-    () => fields.map((f) => summarizeField(f, samples.filter((s) => s.fieldId === f.id && seasonOf(s) === season))),
+    () =>
+      fields.map((f) =>
+        summarizeField(
+          f,
+          samples.filter((s) => s.fieldId === f.id && seasonOf(s) === season),
+        ),
+      ),
     [fields, samples, season],
   )
 }

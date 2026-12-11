@@ -64,7 +64,8 @@ export function formatUsDate(iso: string | null): string {
 }
 
 let counter = 0
-const defaultId = () => `${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+const defaultId = () =>
+  `${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 export function importLabFile(input: ImportInput): ImportOutcome {
   const { fields, existingSamples, existingReview } = input
@@ -317,7 +318,13 @@ export function importLabFile(input: ImportInput): ImportOutcome {
       id: newId(),
       fieldId: field.id,
       assignment: 'location',
-      history: [{ at: now, action: 'imported', detail: `Imported from ${input.fileName}, row ${p.rowNumber}; placed on ${field.name} by GPS.` }],
+      history: [
+        {
+          at: now,
+          action: 'imported',
+          detail: `Imported from ${input.fileName}, row ${p.rowNumber}; placed on ${field.name} by GPS.`,
+        },
+      ],
     }
     samples.push(sample)
     rowLog.push({

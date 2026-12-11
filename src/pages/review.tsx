@@ -35,7 +35,9 @@ export function ReviewPage() {
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
           <TabsList>
             <TabsTrigger value="open">Open ({data.review.filter((r) => r.status === 'open').length})</TabsTrigger>
-            <TabsTrigger value="dismissed">Dismissed ({data.review.filter((r) => r.status === 'dismissed').length})</TabsTrigger>
+            <TabsTrigger value="dismissed">
+              Dismissed ({data.review.filter((r) => r.status === 'dismissed').length})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </PageHeader>
@@ -140,7 +142,10 @@ function ReviewCard({ item, source }: { item: ReviewItem; source: string }) {
         )}
         {item.suggestedFieldId && item.status === 'open' && (
           <p className="text-xs text-muted-foreground md:col-span-2">
-            Suggested: <Link to={`/fields/${item.suggestedFieldId}`} className="underline">{fieldName(item.suggestedFieldId)}</Link>
+            Suggested:{' '}
+            <Link to={`/fields/${item.suggestedFieldId}`} className="underline">
+              {fieldName(item.suggestedFieldId)}
+            </Link>
           </p>
         )}
       </CardContent>

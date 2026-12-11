@@ -65,7 +65,9 @@ export const useAppStore = create<AppStore>()(
       partialize: (s) => ({ data: s.data }),
       merge: (persisted, current) => {
         const data = (persisted as Partial<AppStore> | undefined)?.data
-        return data?.version === 1 ? { ...current, data: { ...data, deletedLabNos: data.deletedLabNos ?? [] } } : current
+        return data?.version === 1
+          ? { ...current, data: { ...data, deletedLabNos: data.deletedLabNos ?? [] } }
+          : current
       },
     },
   ),
