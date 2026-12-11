@@ -8,13 +8,52 @@ export function resultFor(s: Sample, n: Nutrient): Measured | null {
   return s.results[RESULT_KEY[n]]
 }
 
+/**
+ * Sampling happens twice a year at most: after harvest (fall) or before planting (spring).
+ * January–June counts as spring, July–December as fall.
+ */
 export function seasonOf(s: Sample): string {
-  const year = (s.dateSampled ?? s.reportDate ?? '').slice(0, 4)
-  return year ? `Fall ${year}` : 'Undated'
+  const date = s.dateSampled ?? s.reportDate
+  if (!date) return 'Undated'
+  const year = date.slice(0, 4)
+  const month = Number(date.slice(5, 7))
+  return `${month >= 7 ? 'Fall' : 'Spring'} ${year}`
 }
 
+function seasonKey(season: string): number {
+  const [part, year] = season.split(' ')
+  if (!year) return -Infinity
+  return Number(year) * 2 + (part === 'Fall' ? 1 : 0)
+}
+
+/** Newest first; "Undated" goes last. */
 export function seasons(samples: Sample[]): string[] {
-  return [...new Set(samples.map(seasonOf))].sort().reverse()
+  return [...new Set(samples.map(seasonOf))].sort((a, b) => seasonKey(b) - seasonKey(a))
+}
+
+export interface SeasonPoint {
+  season: string
+  samples: number
+  pH: Measured | null
+  P: Measured | null
+  K: Measured | null
+}
+
+/** Field averages per season, oldest first, for the trend chart. */
+export function fieldTrend(samples: Sample[]): SeasonPoint[] {
+  return seasons(samples)
+    .filter((season) => season !== 'Undated')
+    .reverse()
+    .map((season) => {
+      const inSeason = samples.filter((s) => seasonOf(s) === season)
+      return {
+        season,
+        samples: inSeason.length,
+        pH: summarizeNutrient(inSeason, 'pH').average,
+        P: summarizeNutrient(inSeason, 'P').average,
+        K: summarizeNutrient(inSeason, 'K').average,
+      }
+    })
 }
 
 export interface NutrientSummary {
