@@ -1,0 +1,48 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { Providers, routes } from './app'
+
+beforeEach(() => localStorage.clear())
+afterEach(cleanup)
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>,
+  )
+}
+
+it('imports the lab file, then places a row from the review list', async () => {
+  const user = userEvent.setup()
+  renderAt('/import')
+
+  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  expect(await screen.findByText(/54 rows:/)).toBeTruthy()
+  expect(screen.getByText(/No usable GPS point/)).toBeTruthy()
+
+  await user.click(screen.getByRole('link', { name: /To review/ }))
+  expect(await screen.findByRole('tab', { name: 'Open (3)' })).toBeTruthy()
+
+  const card = screen.getByText('H26-023').closest('[class*="rounded"]') as HTMLElement
+  await user.click(within(card).getByRole('button', { name: 'Place on field' }))
+  expect(await screen.findByRole('tab', { name: 'Open (2)' })).toBeTruthy()
+
+  // It's persisted, so the office doesn't lose work on refresh.
+  const saved = JSON.parse(localStorage.getItem('soil-test-tracker:v1')!)
+  expect(saved.samples).toHaveLength(52)
+})
+
+it('ranks fields on the needs attention page', async () => {
+  const user = userEvent.setup()
+  renderAt('/import')
+  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  await user.click(screen.getByRole('link', { name: 'Needs attention' }))
+
+  const rows = (await screen.findAllByRole('row')).slice(1).map((r) => within(r).getAllByRole('cell')[1].textContent)
+  expect(rows).toEqual(['Schoolhouse', 'Home Place', 'Mill Lot', 'Creek Bottom', 'North 40'])
+})
