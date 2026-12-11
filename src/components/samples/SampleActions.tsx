@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
-import { toast } from 'sonner'
+import { useState } from 'react';
+import { MoreHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,30 +10,37 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from 'components/ui/alert-dialog'
-import { Button } from 'components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from 'components/ui/dialog'
+} from 'components/ui/alert-dialog';
+import { Button } from 'components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from 'components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from 'components/ui/dropdown-menu'
-import { Input } from 'components/ui/input'
-import { Label } from 'components/ui/label'
-import { parseMeasured } from 'modules/import'
-import { formatMeasured, validateResults } from 'modules/targets'
-import type { Sample, SampleResults } from 'types'
-import { useDispatch, useFieldName } from 'store/app.store'
-import { FieldSelect } from './FieldSelect'
-import { DistanceWarning } from './DistanceWarning'
+} from 'components/ui/dropdown-menu';
+import { Input } from 'components/ui/input';
+import { Label } from 'components/ui/label';
+import { parseMeasured } from 'modules/import';
+import { formatMeasured, validateResults } from 'modules/targets';
+import type { Sample, SampleResults } from 'types';
+import { useDispatch, useFieldName } from 'store/app.store';
+import { FieldSelect } from './FieldSelect';
+import { DistanceWarning } from './DistanceWarning';
 
-type Mode = 'edit' | 'move' | 'delete' | null
+type Mode = 'edit' | 'move' | 'delete' | null;
 
 export function SampleActions({ sample }: { sample: Sample }) {
-  const [mode, setMode] = useState<Mode>(null)
-  const close = () => setMode(null)
+  const [mode, setMode] = useState<Mode>(null);
+  const close = () => setMode(null);
   return (
     <>
       <DropdownMenu>
@@ -60,7 +67,7 @@ export function SampleActions({ sample }: { sample: Sample }) {
       {mode === 'move' && <MoveDialog sample={sample} onClose={close} />}
       {mode === 'delete' && <DeleteDialog sample={sample} onClose={close} />}
     </>
-  )
+  );
 }
 
 const EDITABLE: { key: keyof SampleResults; label: string }[] = [
@@ -70,34 +77,34 @@ const EDITABLE: { key: keyof SampleResults; label: string }[] = [
   { key: 'pPpm', label: 'P (ppm)' },
   { key: 'kPpm', label: 'K (ppm)' },
   { key: 'cec', label: 'CEC' },
-]
+];
 
 function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const [values, setValues] = useState(() =>
     Object.fromEntries(
       EDITABLE.map(({ key }) => {
-        const m = sample.results[key]
-        return [key, m ? `${m.qualifier ?? ''}${m.value}` : '']
+        const m = sample.results[key];
+        return [key, m ? `${m.qualifier ?? ''}${m.value}` : ''];
       }),
     ),
-  )
-  const parsed = EDITABLE.map(({ key, label }) => ({ key, label, result: parseMeasured(values[key]) }))
-  const invalid = parsed.filter((p) => !p.result.ok)
-  const next: SampleResults = { ...sample.results }
-  for (const { key, result } of parsed) if (result.ok) next[key] = result.value
-  const rangeErrors = invalid.length ? [] : validateResults(next)
+  );
+  const parsed = EDITABLE.map(({ key, label }) => ({ key, label, result: parseMeasured(values[key]) }));
+  const invalid = parsed.filter((p) => !p.result.ok);
+  const next: SampleResults = { ...sample.results };
+  for (const { key, result } of parsed) if (result.ok) next[key] = result.value;
+  const rangeErrors = invalid.length ? [] : validateResults(next);
 
   const save = () => {
     const changes = EDITABLE.filter(
       ({ key }) => formatMeasured(next[key], 2) !== formatMeasured(sample.results[key], 2),
-    ).map(({ key, label }) => `${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(next[key])}`)
+    ).map(({ key, label }) => `${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(next[key])}`);
     if (changes.length) {
-      dispatch({ type: 'editResults', sampleId: sample.id, results: next, detail: changes.join(', ') })
-      toast.success(`Updated ${sample.sampleId || sample.labNo}`, { description: changes.join(', ') })
+      dispatch({ type: 'editResults', sampleId: sample.id, results: next, detail: changes.join(', ') });
+      toast.success(`Updated ${sample.sampleId || sample.labNo}`, { description: changes.join(', ') });
     }
-    onClose()
-  }
+    onClose();
+  };
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -142,21 +149,21 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function MoveDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const dispatch = useDispatch()
-  const fieldName = useFieldName()
-  const [target, setTarget] = useState<string>()
+  const dispatch = useDispatch();
+  const fieldName = useFieldName();
+  const [target, setTarget] = useState<string>();
 
   const move = () => {
-    if (!target) return
-    const detail = `Moved from ${fieldName(sample.fieldId)} to ${fieldName(target)}.`
-    dispatch({ type: 'move', sampleId: sample.id, fieldId: target, detail })
-    toast.success(`Moved ${sample.sampleId || sample.labNo} to ${fieldName(target)}`)
-    onClose()
-  }
+    if (!target) return;
+    const detail = `Moved from ${fieldName(sample.fieldId)} to ${fieldName(target)}.`;
+    dispatch({ type: 'move', sampleId: sample.id, fieldId: target, detail });
+    toast.success(`Moved ${sample.sampleId || sample.labNo} to ${fieldName(target)}`);
+    onClose();
+  };
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -179,17 +186,17 @@ function MoveDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
 function DeleteDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const remove = () => {
-    dispatch({ type: 'delete', sampleId: sample.id })
+    dispatch({ type: 'delete', sampleId: sample.id });
     toast(`Deleted ${sample.sampleId || sample.labNo}`, {
       action: { label: 'Undo', onClick: () => dispatch({ type: 'restore', sample }) },
-    })
-  }
+    });
+  };
   return (
     <AlertDialog open onOpenChange={(o) => !o && onClose()}>
       <AlertDialogContent>
@@ -211,5 +218,5 @@ function DeleteDialog({ sample, onClose }: { sample: Sample; onClose: () => void
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
+  );
 }

@@ -1,26 +1,26 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { FileText } from 'lucide-react'
-import { Alert, AlertDescription, AlertTitle } from 'components/ui/alert'
-import { Button } from 'components/ui/button'
-import type { ImportSuccess } from 'modules/import'
-import { cn } from 'lib/utils'
-import { RowLogTable } from './RowLogTable'
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { FileText } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from 'components/ui/alert';
+import { Button } from 'components/ui/button';
+import type { ImportSuccess } from 'modules/import';
+import { cn } from 'lib/utils';
+import { RowLogTable } from './RowLogTable';
 
 interface Props {
-  outcome: ImportSuccess
+  outcome: ImportSuccess;
   /** "check" is the preview before saving, "done" is the summary after. */
-  mode: 'check' | 'done'
-  onCancel: () => void
-  onConfirm?: () => void
-  onChooseAgain?: () => void
+  mode: 'check' | 'done';
+  onCancel: () => void;
+  onConfirm?: () => void;
+  onChooseAgain?: () => void;
 }
 
 export function ImportResult({ outcome, mode, onCancel, onConfirm, onChooseAgain }: Props) {
-  const { record, rowLog, superseded } = outcome
-  const withNotes = rowLog.filter((r) => r.outcome === 'assigned' && r.notes?.length).length
-  const toReview = record.toReview + superseded.length
-  const imported = record.assigned + record.toReview
+  const { record, rowLog, superseded } = outcome;
+  const withNotes = rowLog.filter((r) => r.outcome === 'assigned' && r.notes?.length).length;
+  const toReview = record.toReview + superseded.length;
+  const imported = record.assigned + record.toReview;
 
   return (
     <>
@@ -98,7 +98,7 @@ export function ImportResult({ outcome, mode, onCancel, onConfirm, onChooseAgain
         )}
       </div>
     </>
-  )
+  );
 }
 
 function Kpi({
@@ -108,11 +108,11 @@ function Kpi({
   orange,
   children,
 }: {
-  label: string
-  value: number
-  tone?: string
-  orange?: boolean
-  children: ReactNode
+  label: string;
+  value: number;
+  tone?: string;
+  orange?: boolean;
+  children: ReactNode;
 }) {
   return (
     <div
@@ -122,5 +122,5 @@ function Kpi({
       <span className={cn('text-[26px] font-bold leading-tight', tone)}>{value}</span>
       <span className={cn('text-xs', !orange && 'text-muted-foreground')}>{children}</span>
     </div>
-  )
+  );
 }

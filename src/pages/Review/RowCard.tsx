@@ -1,11 +1,11 @@
-import { Chip } from 'components/values'
-import type { ReviewItem } from 'types'
-import { cn } from 'lib/utils'
-import { REASON } from './reasons'
+import { Chip } from 'components/values';
+import type { ReviewItem } from 'types';
+import { cn } from 'lib/utils';
+import { REASON } from './reasons';
 
 export function RowCard({ item, selected, onSelect }: { item: ReviewItem; selected: boolean; onSelect: () => void }) {
-  const d = item.draft
-  const reason = REASON[item.reason]
+  const d = item.draft;
+  const reason = REASON[item.reason];
   return (
     <button
       role="option"
@@ -30,5 +30,5 @@ export function RowCard({ item, selected, onSelect }: { item: ReviewItem; select
       </Chip>
       <span className="line-clamp-2 text-[13px] text-zinc-600">{item.message}</span>
     </button>
-  )
+  );
 }

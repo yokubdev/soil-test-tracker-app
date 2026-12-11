@@ -1,1 +1,1 @@
-export { FieldsPage } from './FieldsPage'
+export { FieldsPage } from './FieldsPage';

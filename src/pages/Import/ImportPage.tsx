@@ -1,23 +1,23 @@
-import { useRef, useState } from 'react'
-import { toast } from 'sonner'
-import { DataCard } from 'components/data/DataCard'
-import { PageHeader } from 'components/layout'
-import { Alert, AlertDescription, AlertTitle } from 'components/ui/alert'
-import { importLabFile, type ImportSuccess } from 'modules/import'
-import { useData, useDispatch } from 'store/app.store'
-import { DropZone } from './DropZone'
-import { ImportHistory } from './ImportHistory'
-import { ImportResult } from './ImportResult'
-import { type ImportStep, ImportSteps } from './ImportSteps'
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { DataCard } from 'components/data/DataCard';
+import { PageHeader } from 'components/layout';
+import { Alert, AlertDescription, AlertTitle } from 'components/ui/alert';
+import { importLabFile, type ImportSuccess } from 'modules/import';
+import { useData, useDispatch } from 'store/app.store';
+import { DropZone } from './DropZone';
+import { ImportHistory } from './ImportHistory';
+import { ImportResult } from './ImportResult';
+import { type ImportStep, ImportSteps } from './ImportSteps';
 
 export function ImportPage() {
-  const data = useData()
-  const dispatch = useDispatch()
-  const [preview, setPreview] = useState<ImportSuccess | null>(null)
-  const [done, setDone] = useState<ImportSuccess | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const input = useRef<HTMLInputElement>(null)
-  const step: ImportStep = preview ? 'check' : done ? 'done' : 'choose'
+  const data = useData();
+  const dispatch = useDispatch();
+  const [preview, setPreview] = useState<ImportSuccess | null>(null);
+  const [done, setDone] = useState<ImportSuccess | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const step: ImportStep = preview ? 'check' : done ? 'done' : 'choose';
 
   // Nothing is saved until the office has seen what will happen to every row.
   const check = (text: string, fileName: string) => {
@@ -28,24 +28,24 @@ export function ImportPage() {
       existingSamples: data.samples,
       existingReview: data.review,
       deletedLabNos: data.deletedLabNos,
-    })
-    setDone(null)
+    });
+    setDone(null);
     if (!outcome.ok) {
-      setError(outcome.error)
-      setPreview(null)
-      return
+      setError(outcome.error);
+      setPreview(null);
+      return;
     }
-    setError(null)
-    setPreview(outcome)
-  }
+    setError(null);
+    setPreview(outcome);
+  };
 
   const confirm = () => {
-    if (!preview) return
-    dispatch({ type: 'import', outcome: preview })
-    toast.success(`Imported ${preview.record.fileName}`)
-    setDone(preview)
-    setPreview(null)
-  }
+    if (!preview) return;
+    dispatch({ type: 'import', outcome: preview });
+    toast.success(`Imported ${preview.record.fileName}`);
+    setDone(preview);
+    setPreview(null);
+  };
 
   return (
     <>
@@ -64,9 +64,9 @@ export function ImportPage() {
         className="hidden"
         aria-label="Lab CSV file"
         onChange={async (e) => {
-          const file = e.target.files?.[0]
-          e.target.value = ''
-          if (file) check(await file.text(), file.name)
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) check(await file.text(), file.name);
         }}
       />
 
@@ -84,8 +84,8 @@ export function ImportPage() {
           onCancel={() => setPreview(null)}
           onConfirm={confirm}
           onChooseAgain={() => {
-            setPreview(null)
-            setTimeout(() => input.current?.click())
+            setPreview(null);
+            setTimeout(() => input.current?.click());
           }}
         />
       )}
@@ -96,5 +96,5 @@ export function ImportPage() {
 
       {step === 'choose' && <DataCard onReset={() => setDone(null)} />}
     </>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import type { RouteObject } from 'react-router-dom'
-import { MainLayout } from 'layouts'
+import type { RouteObject } from 'react-router-dom';
+import { MainLayout } from 'layouts';
 
 // Each screen is its own chunk, so the first load only pulls in the page being opened.
 export const routes: RouteObject[] = [
@@ -14,4 +14,4 @@ export const routes: RouteObject[] = [
       { path: '/import', lazy: async () => ({ Component: (await import('pages/Import')).ImportPage }) },
     ],
   },
-]
+];

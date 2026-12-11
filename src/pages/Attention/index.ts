@@ -1,1 +1,1 @@
-export { AttentionPage } from './AttentionPage'
+export { AttentionPage } from './AttentionPage';

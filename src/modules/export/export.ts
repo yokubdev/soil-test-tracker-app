@@ -1,21 +1,21 @@
-import { type FieldSummary, resultFor } from 'modules/summary'
-import { formatMeasured, needLabel, NUTRIENTS, statusOf } from 'modules/targets'
-import type { Measured, Sample } from 'types'
+import { type FieldSummary, resultFor } from 'modules/summary';
+import { formatMeasured, needLabel, NUTRIENTS, statusOf } from 'modules/targets';
+import type { Measured, Sample } from 'types';
 
-const num = (m: Measured | null, digits: number) => (m ? formatMeasured(m, digits) : '')
+const num = (m: Measured | null, digits: number) => (m ? formatMeasured(m, digits) : '');
 
-type Cell = string | number | null | undefined
+type Cell = string | number | null | undefined;
 
 /** RFC 4180 CSV. Text that a spreadsheet would run as a formula is prefixed with ' so it opens as text. */
 export function toCsv(rows: Cell[][]): string {
-  return rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'
+  return rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 
 function cell(value: Cell): string {
-  if (value == null) return ''
-  let s = String(value)
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  if (value == null) return '';
+  let s = String(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function needsAttentionCsv(ranked: FieldSummary[]): string {
@@ -33,7 +33,7 @@ export function needsAttentionCsv(ranked: FieldSummary[]): string {
       s.needs.map(needLabel).join('; '),
       s.score.toFixed(2),
     ]),
-  ])
+  ]);
 }
 
 export function samplesCsv(samples: Sample[], fieldName: (id: string) => string): string {
@@ -70,5 +70,5 @@ export function samplesCsv(samples: Sample[], fieldName: (id: string) => string)
       NUTRIENTS.filter((n) => statusOf(resultFor(s, n), n) === 'below').join('; '),
       s.notes.join(' '),
     ]),
-  ])
+  ]);
 }

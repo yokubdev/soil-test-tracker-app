@@ -1,4 +1,4 @@
-import { Card } from 'components/ui/card'
+import { Card } from 'components/ui/card';
 
 export function RankingNote() {
   return (
@@ -15,5 +15,5 @@ export function RankingNote() {
       </p>
       <p className="text-xs text-muted-foreground">Targets: pH 6.2–7.0 · P 30–50 ppm · K 120–170 ppm</p>
     </Card>
-  )
+  );
 }

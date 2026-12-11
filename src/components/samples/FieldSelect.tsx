@@ -6,8 +6,8 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from 'components/ui/select'
-import { useData } from 'store/app.store'
+} from 'components/ui/select';
+import { useData } from 'store/app.store';
 
 export function FieldSelect({
   value,
@@ -16,14 +16,14 @@ export function FieldSelect({
   className,
   placeholder = 'Choose a field',
 }: {
-  value: string | undefined
-  onChange: (id: string) => void
-  exclude?: string
-  className?: string
-  placeholder?: string
+  value: string | undefined;
+  onChange: (id: string) => void;
+  exclude?: string;
+  className?: string;
+  placeholder?: string;
 }) {
-  const data = useData()
-  const growers = [...new Set(data.fields.map((f) => f.grower))].sort()
+  const data = useData();
+  const growers = [...new Set(data.fields.map((f) => f.grower))].sort();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className={className} aria-label={placeholder}>
@@ -44,5 +44,5 @@ export function FieldSelect({
         ))}
       </SelectContent>
     </Select>
-  )
+  );
 }

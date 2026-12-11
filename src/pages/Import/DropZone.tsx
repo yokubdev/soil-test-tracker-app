@@ -1,34 +1,34 @@
-import { useState } from 'react'
-import { FileUp } from 'lucide-react'
-import { Button } from 'components/ui/button'
-import { cn } from 'lib/utils'
-import exampleCsv from '../../../sample-data/lab_results_fall_2026.csv?raw'
-import demo2024Csv from '../../../sample-data/demo_fall_2024.csv?raw'
+import { useState } from 'react';
+import { FileUp } from 'lucide-react';
+import { Button } from 'components/ui/button';
+import { cn } from 'lib/utils';
+import exampleCsv from '../../../sample-data/lab_results_fall_2026.csv?raw';
+import demo2024Csv from '../../../sample-data/demo_fall_2024.csv?raw';
 
 interface Props {
-  onFile: (text: string, fileName: string) => void
+  onFile: (text: string, fileName: string) => void;
   /** Opens the file picker, which the page owns so it can reopen it from the preview. */
-  onChoose: () => void
+  onChoose: () => void;
 }
 
 export function DropZone({ onFile, onChoose }: Props) {
-  const [dragging, setDragging] = useState(false)
+  const [dragging, setDragging] = useState(false);
 
   const read = async (file: File | undefined) => {
-    if (file) onFile(await file.text(), file.name)
-  }
+    if (file) onFile(await file.text(), file.name);
+  };
 
   return (
     <div
       onDragOver={(e) => {
-        e.preventDefault()
-        setDragging(true)
+        e.preventDefault();
+        setDragging(true);
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={(e) => {
-        e.preventDefault()
-        setDragging(false)
-        read(e.dataTransfer.files[0])
+        e.preventDefault();
+        setDragging(false);
+        read(e.dataTransfer.files[0]);
       }}
       className={cn(
         'flex flex-col items-center gap-3 rounded-lg border-2 border-dashed bg-card px-6 py-12 text-center',
@@ -57,5 +57,5 @@ export function DropZone({ onFile, onChoose }: Props) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

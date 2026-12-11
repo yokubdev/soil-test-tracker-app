@@ -1,9 +1,9 @@
-import { Card } from 'components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import type { ImportRecord } from 'types'
+import { Card } from 'components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table';
+import type { ImportRecord } from 'types';
 
 export function ImportHistory({ imports }: { imports: ImportRecord[] }) {
-  if (imports.length === 0) return null
+  if (imports.length === 0) return null;
   return (
     <Card className="overflow-hidden">
       <h2 className="px-4 py-3.5 text-[15px] font-semibold">Earlier imports</h2>
@@ -32,5 +32,5 @@ export function ImportHistory({ imports }: { imports: ImportRecord[] }) {
         </TableBody>
       </Table>
     </Card>
-  )
+  );
 }

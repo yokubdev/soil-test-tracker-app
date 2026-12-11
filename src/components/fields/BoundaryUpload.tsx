@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
-import { Map as MapIcon } from 'lucide-react'
-import { toast } from 'sonner'
+import { useRef, useState } from 'react';
+import { Map as MapIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,32 +10,32 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from 'components/ui/alert-dialog'
-import { Button } from 'components/ui/button'
-import { applyBoundaries, type BoundaryChange, readBoundaries } from 'modules/fields'
-import type { Field } from 'types'
-import { useData, useDispatch } from 'store/app.store'
+} from 'components/ui/alert-dialog';
+import { Button } from 'components/ui/button';
+import { applyBoundaries, type BoundaryChange, readBoundaries } from 'modules/fields';
+import type { Field } from 'types';
+import { useData, useDispatch } from 'store/app.store';
 
-const names = (fields: Field[]) => fields.map((f) => f.name).join(', ')
+const names = (fields: Field[]) => fields.map((f) => f.name).join(', ');
 
 export function BoundaryUpload() {
-  const data = useData()
-  const dispatch = useDispatch()
-  const input = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<{ fields: Field[]; change: BoundaryChange } | null>(null)
+  const data = useData();
+  const dispatch = useDispatch();
+  const input = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<{ fields: Field[]; change: BoundaryChange } | null>(null);
 
   const pickFile = async (file: File | undefined) => {
-    if (!file) return
-    const parsed = readBoundaries(await file.text())
+    if (!file) return;
+    const parsed = readBoundaries(await file.text());
     if (!parsed.ok) {
-      toast.error("Couldn't read those boundaries", { description: parsed.error })
-      return
+      toast.error("Couldn't read those boundaries", { description: parsed.error });
+      return;
     }
     // Preview only: ids here are throwaway, the store makes its own when applying.
-    setPreview({ fields: parsed.fields, change: applyBoundaries(data, parsed.fields, () => '') })
-  }
+    setPreview({ fields: parsed.fields, change: applyBoundaries(data, parsed.fields, () => '') });
+  };
 
-  const change = preview?.change
+  const change = preview?.change;
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
@@ -47,8 +47,8 @@ export function BoundaryUpload() {
         accept=".geojson,.json,application/geo+json,application/json"
         className="hidden"
         onChange={(e) => {
-          pickFile(e.target.files?.[0])
-          e.target.value = ''
+          pickFile(e.target.files?.[0]);
+          e.target.value = '';
         }}
       />
       <AlertDialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)}>
@@ -81,9 +81,9 @@ export function BoundaryUpload() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (!preview) return
-                dispatch({ type: 'replaceBoundaries', fields: preview.fields })
-                toast.success('Field boundaries updated')
+                if (!preview) return;
+                dispatch({ type: 'replaceBoundaries', fields: preview.fields });
+                toast.success('Field boundaries updated');
               }}
             >
               Update boundaries
@@ -92,5 +92,5 @@ export function BoundaryUpload() {
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
+  );
 }

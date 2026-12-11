@@ -1,16 +1,16 @@
-import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
-import { BoundaryUpload } from 'components/fields/BoundaryUpload'
-import { PageHeader } from 'components/layout'
-import { FieldMap } from 'components/map/LazyFieldMap'
-import type { ColorBy } from 'components/map/FieldMap'
-import { Card } from 'components/ui/card'
-import { Input } from 'components/ui/input'
-import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs'
-import { bySeverity, needsAttention, useFieldSummaries, useSeason } from 'modules/summary'
-import { useData } from 'store/app.store'
-import { FieldCard } from './FieldCard'
-import { FieldList } from './FieldList'
+import { useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
+import { BoundaryUpload } from 'components/fields/BoundaryUpload';
+import { PageHeader } from 'components/layout';
+import { FieldMap } from 'components/map/LazyFieldMap';
+import type { ColorBy } from 'components/map/FieldMap';
+import { Card } from 'components/ui/card';
+import { Input } from 'components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs';
+import { bySeverity, needsAttention, useFieldSummaries, useSeason } from 'modules/summary';
+import { useData } from 'store/app.store';
+import { FieldCard } from './FieldCard';
+import { FieldList } from './FieldList';
 
 const COLOR_BY: { value: ColorBy; label: string }[] = [
   { value: 'needs', label: 'Needs' },
@@ -18,22 +18,22 @@ const COLOR_BY: { value: ColorBy; label: string }[] = [
   { value: 'P', label: 'Phosphorus' },
   { value: 'K', label: 'Potash' },
   { value: 'acres', label: 'Acres' },
-]
+];
 
 export function MapPage() {
-  const data = useData()
-  const summaries = useFieldSummaries()
-  const { season } = useSeason()
-  const [colorBy, setColorBy] = useState<ColorBy>('needs')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
+  const data = useData();
+  const summaries = useFieldSummaries();
+  const { season } = useSeason();
+  const [colorBy, setColorBy] = useState<ColorBy>('needs');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
-  const ranked = useMemo(() => needsAttention(summaries.filter((s) => s.samples.length > 0)), [summaries])
-  const sorted = useMemo(() => bySeverity(summaries), [summaries])
-  const q = query.trim().toLowerCase()
-  const listed = q ? sorted.filter((s) => `${s.field.name} ${s.field.grower}`.toLowerCase().includes(q)) : sorted
-  const growers = new Set(data.fields.map((f) => f.grower)).size
-  const selected = summaries.find((s) => s.field.id === selectedId) ?? null
+  const ranked = useMemo(() => needsAttention(summaries.filter((s) => s.samples.length > 0)), [summaries]);
+  const sorted = useMemo(() => bySeverity(summaries), [summaries]);
+  const q = query.trim().toLowerCase();
+  const listed = q ? sorted.filter((s) => `${s.field.name} ${s.field.grower}`.toLowerCase().includes(q)) : sorted;
+  const growers = new Set(data.fields.map((f) => f.grower)).size;
+  const selected = summaries.find((s) => s.field.id === selectedId) ?? null;
 
   if (data.fields.length === 0) {
     return (
@@ -41,7 +41,7 @@ export function MapPage() {
         <PageHeader title="Field map" />
         <Card className="p-6 text-muted-foreground">No field boundaries loaded.</Card>
       </>
-    )
+    );
   }
 
   return (
@@ -104,5 +104,5 @@ export function MapPage() {
         </div>
       </div>
     </>
-  )
+  );
 }

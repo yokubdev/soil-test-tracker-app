@@ -1,2 +1,2 @@
-export * from './export'
-export * from './download'
+export * from './export';
+export * from './download';

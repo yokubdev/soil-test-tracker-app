@@ -1,17 +1,17 @@
-import { Info } from 'lucide-react'
-import { SampleActions } from 'components/samples'
-import { Value } from 'components/values'
-import { Card } from 'components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import { Tooltip, TooltipContent, TooltipTrigger } from 'components/ui/tooltip'
-import { LB_PER_ACRE_PER_PPM } from 'modules/targets'
-import type { Sample } from 'types'
+import { Info } from 'lucide-react';
+import { SampleActions } from 'components/samples';
+import { Value } from 'components/values';
+import { Card } from 'components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table';
+import { Tooltip, TooltipContent, TooltipTrigger } from 'components/ui/tooltip';
+import { LB_PER_ACRE_PER_PPM } from 'modules/targets';
+import type { Sample } from 'types';
 
 interface Props {
-  samples: Sample[]
-  season: string | null
+  samples: Sample[];
+  season: string | null;
   /** Names the lab used for this field that differ from ours. */
-  labNames: string[]
+  labNames: string[];
 }
 
 export function SamplesTable({ samples, season, labNames }: Props) {
@@ -92,21 +92,21 @@ export function SamplesTable({ samples, season, labNames }: Props) {
         P and K converted from the lab's lb/A at {LB_PER_ACRE_PER_PPM} lb/A = 1 ppm; hover a value to see the original.
       </p>
     </Card>
-  )
+  );
 }
 
 function ResultOrMissing({ s, nutrient }: { s: Sample; nutrient: 'P' | 'K' }) {
-  const m = nutrient === 'P' ? s.results.pPpm : s.results.kPpm
-  if (m) return <Value m={m} nutrient={nutrient} />
+  const m = nutrient === 'P' ? s.results.pPpm : s.results.kPpm;
+  if (m) return <Value m={m} nutrient={nutrient} />;
   return (
     <span title="Not reported by the lab" className="rounded bg-zinc-100 px-1.5 py-px text-xs text-muted-foreground">
       missing
     </span>
-  )
+  );
 }
 
 function lbA(s: Sample, key: 'pPpm' | 'kPpm') {
-  const raw = s.raw[key === 'pPpm' ? 'P (lb/A)' : 'K (lb/A)']
-  const ppm = s.results[key]?.value
-  return raw ? `${raw} lb/A as reported` : ppm == null ? undefined : `${ppm * LB_PER_ACRE_PER_PPM} lb/A`
+  const raw = s.raw[key === 'pPpm' ? 'P (lb/A)' : 'K (lb/A)'];
+  const ppm = s.results[key]?.value;
+  return raw ? `${raw} lb/A as reported` : ppm == null ? undefined : `${ppm * LB_PER_ACRE_PER_PPM} lb/A`;
 }

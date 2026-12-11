@@ -1,27 +1,27 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Download } from 'lucide-react'
-import { PageHeader } from 'components/layout'
-import { Button } from 'components/ui/button'
-import { Card, CardContent } from 'components/ui/card'
-import { downloadFile, fileSlug, needsAttentionCsv } from 'modules/export'
-import { needsAttention, useFieldSummaries, useSeason } from 'modules/summary'
-import { needLabel } from 'modules/targets'
-import type { Nutrient } from 'types'
-import { useData } from 'store/app.store'
-import { FieldMapCard } from './FieldMapCard'
-import { LowSpots } from './LowSpots'
-import { NeedKpis } from './NeedKpis'
-import { RankedFields } from './RankedFields'
-import { RankingNote } from './RankingNote'
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Download } from 'lucide-react';
+import { PageHeader } from 'components/layout';
+import { Button } from 'components/ui/button';
+import { Card, CardContent } from 'components/ui/card';
+import { downloadFile, fileSlug, needsAttentionCsv } from 'modules/export';
+import { needsAttention, useFieldSummaries, useSeason } from 'modules/summary';
+import { needLabel } from 'modules/targets';
+import type { Nutrient } from 'types';
+import { useData } from 'store/app.store';
+import { FieldMapCard } from './FieldMapCard';
+import { LowSpots } from './LowSpots';
+import { NeedKpis } from './NeedKpis';
+import { RankedFields } from './RankedFields';
+import { RankingNote } from './RankingNote';
 
 export function AttentionPage() {
-  const data = useData()
-  const summaries = useFieldSummaries()
-  const { season } = useSeason()
-  const [filter, setFilter] = useState<'all' | Nutrient>('all')
+  const data = useData();
+  const summaries = useFieldSummaries();
+  const { season } = useSeason();
+  const [filter, setFilter] = useState<'all' | Nutrient>('all');
 
-  const sampled = summaries.filter((s) => s.samples.length > 0)
+  const sampled = summaries.filter((s) => s.samples.length > 0);
   if (sampled.length === 0) {
     return (
       <>
@@ -37,14 +37,14 @@ export function AttentionPage() {
           </CardContent>
         </Card>
       </>
-    )
+    );
   }
 
-  const only = filter === 'all' ? undefined : filter
-  const needing = needsAttention(sampled).length
-  const ranked = needsAttention(sampled, only)
-  const openReview = data.review.filter((r) => r.status === 'open').length
-  const lastImport = data.imports[0]
+  const only = filter === 'all' ? undefined : filter;
+  const needing = needsAttention(sampled).length;
+  const ranked = needsAttention(sampled, only);
+  const openReview = data.review.filter((r) => r.status === 'open').length;
+  const lastImport = data.imports[0];
 
   return (
     <>
@@ -98,5 +98,5 @@ export function AttentionPage() {
         </aside>
       </div>
     </>
-  )
+  );
 }

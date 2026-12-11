@@ -1,1 +1,1 @@
-export { MainLayout as default } from './Main'
+export { MainLayout as default } from './Main';

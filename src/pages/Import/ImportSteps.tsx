@@ -1,16 +1,16 @@
-import { Check } from 'lucide-react'
-import { cn } from 'lib/utils'
+import { Check } from 'lucide-react';
+import { cn } from 'lib/utils';
 
-export type ImportStep = 'choose' | 'check' | 'done'
+export type ImportStep = 'choose' | 'check' | 'done';
 
 const STEPS: { id: ImportStep; label: string }[] = [
   { id: 'choose', label: 'Choose file' },
   { id: 'check', label: 'Check what will happen' },
   { id: 'done', label: 'Done' },
-]
+];
 
 export function ImportSteps({ step }: { step: ImportStep }) {
-  const at = STEPS.findIndex((s) => s.id === step)
+  const at = STEPS.findIndex((s) => s.id === step);
   return (
     <ol aria-label="Import steps" className="flex flex-wrap items-center gap-2">
       {STEPS.map((s, i) => (
@@ -40,5 +40,5 @@ export function ImportSteps({ step }: { step: ImportStep }) {
         </li>
       ))}
     </ol>
-  )
+  );
 }

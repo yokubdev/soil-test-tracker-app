@@ -1,1 +1,1 @@
-export * from './LazyFieldMap'
+export * from './LazyFieldMap';

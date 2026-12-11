@@ -1,4 +1,4 @@
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services'
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 
 const config = {
   storage: {
@@ -12,6 +12,6 @@ const config = {
     places: `${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`,
     street: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   },
-}
+};
 
-export default config
+export default config;

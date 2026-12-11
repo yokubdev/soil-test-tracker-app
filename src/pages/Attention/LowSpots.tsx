@@ -1,21 +1,21 @@
-import { Link } from 'react-router-dom'
-import { NeedBadge, Value } from 'components/values'
-import { Card, CardDescription, CardHeader, CardTitle } from 'components/ui/card'
-import { Table, TableBody, TableCell, TableRow } from 'components/ui/table'
-import type { FieldSummary } from 'modules/summary'
-import type { Nutrient } from 'types'
+import { Link } from 'react-router-dom';
+import { NeedBadge, Value } from 'components/values';
+import { Card, CardDescription, CardHeader, CardTitle } from 'components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from 'components/ui/table';
+import type { FieldSummary } from 'modules/summary';
+import type { Nutrient } from 'types';
 
 interface Props {
-  sampled: FieldSummary[]
-  filter: Nutrient | 'all'
+  sampled: FieldSummary[];
+  filter: Nutrient | 'all';
 }
 
 /** Fields that are fine on average but have individual low samples. */
 export function LowSpots({ sampled, filter }: Props) {
   const spots = sampled
     .flatMap((s) => s.lowSpots.map((n) => ({ summary: s, nutrient: n })))
-    .filter(({ nutrient }) => filter === 'all' || nutrient === filter)
-  if (spots.length === 0) return null
+    .filter(({ nutrient }) => filter === 'all' || nutrient === filter);
+  if (spots.length === 0) return null;
 
   return (
     <Card className="overflow-hidden">
@@ -48,5 +48,5 @@ export function LowSpots({ sampled, filter }: Props) {
         </TableBody>
       </Table>
     </Card>
-  )
+  );
 }

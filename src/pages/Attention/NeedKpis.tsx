@@ -1,23 +1,23 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import { NEED_SWATCH } from 'components/values'
-import { totalAcres } from 'modules/fields'
-import type { FieldSummary } from 'modules/summary'
-import { needLabel, NUTRIENTS, round, TARGETS } from 'modules/targets'
-import type { Nutrient } from 'types'
-import { cn } from 'lib/utils'
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { NEED_SWATCH } from 'components/values';
+import { totalAcres } from 'modules/fields';
+import type { FieldSummary } from 'modules/summary';
+import { needLabel, NUTRIENTS, round, TARGETS } from 'modules/targets';
+import type { Nutrient } from 'types';
+import { cn } from 'lib/utils';
 
 const HINT: Record<Nutrient, string> = {
   pH: `pH below ${TARGETS.pH.min}`,
   P: `P below ${TARGETS.P.min} ppm`,
   K: `K below ${TARGETS.K.min} ppm`,
-}
+};
 
 interface Props {
-  sampled: FieldSummary[]
-  filter: Nutrient | 'all'
-  onFilterChange: (filter: Nutrient | 'all') => void
-  openReview: number
+  sampled: FieldSummary[];
+  filter: Nutrient | 'all';
+  onFilterChange: (filter: Nutrient | 'all') => void;
+  openReview: number;
 }
 
 /** One card per need, which doubles as a filter, plus the review queue count. */
@@ -25,8 +25,8 @@ export function NeedKpis({ sampled, filter, onFilterChange, openReview }: Props)
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {NUTRIENTS.map((n) => {
-        const list = sampled.filter((s) => s.needs.includes(n))
-        const acres = round(totalAcres(list.map((s) => s.field)), 0)
+        const list = sampled.filter((s) => s.needs.includes(n));
+        const acres = round(totalAcres(list.map((s) => s.field)), 0);
         return (
           <button
             key={n}
@@ -45,7 +45,7 @@ export function NeedKpis({ sampled, filter, onFilterChange, openReview }: Props)
               {acres} acres · {HINT[n]}
             </span>
           </button>
-        )
+        );
       })}
       <Link
         to="/review"
@@ -69,5 +69,5 @@ export function NeedKpis({ sampled, filter, onFilterChange, openReview }: Props)
         </span>
       </Link>
     </div>
-  )
+  );
 }

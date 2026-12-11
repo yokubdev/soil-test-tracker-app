@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
-import { toast } from 'sonner'
+import { useRef, useState } from 'react';
+import { Download, Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,29 +11,29 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from 'components/ui/alert-dialog'
-import { Button } from 'components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from 'components/ui/card'
-import { createBackup, readBackup, STORAGE_LIMIT_BYTES, storageBytes } from 'modules/backup'
-import type { AppData } from 'types'
-import { downloadFile } from 'modules/export'
-import { useData, useDispatch } from 'store/app.store'
+} from 'components/ui/alert-dialog';
+import { Button } from 'components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from 'components/ui/card';
+import { createBackup, readBackup, STORAGE_LIMIT_BYTES, storageBytes } from 'modules/backup';
+import type { AppData } from 'types';
+import { downloadFile } from 'modules/export';
+import { useData, useDispatch } from 'store/app.store';
 
-const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(bytes < 100 * 1024 ? 2 : 1)} MB`
+const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(bytes < 100 * 1024 ? 2 : 1)} MB`;
 
 export function DataCard({ onReset }: { onReset: () => void }) {
-  const data = useData()
-  const dispatch = useDispatch()
-  const input = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<{ data: AppData; exportedAt: string | null } | null>(null)
-  const used = storageBytes(data)
+  const data = useData();
+  const dispatch = useDispatch();
+  const input = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ data: AppData; exportedAt: string | null } | null>(null);
+  const used = storageBytes(data);
 
   const pickFile = async (file: File | undefined) => {
-    if (!file) return
-    const result = readBackup(await file.text())
-    if (!result.ok) toast.error("Couldn't restore that file", { description: result.error })
-    else setPending(result)
-  }
+    if (!file) return;
+    const result = readBackup(await file.text());
+    if (!result.ok) toast.error("Couldn't restore that file", { description: result.error });
+    else setPending(result);
+  };
 
   return (
     <Card>
@@ -66,8 +66,8 @@ export function DataCard({ onReset }: { onReset: () => void }) {
           accept=".json,application/json"
           className="hidden"
           onChange={(e) => {
-            pickFile(e.target.files?.[0])
-            e.target.value = ''
+            pickFile(e.target.files?.[0]);
+            e.target.value = '';
           }}
         />
 
@@ -90,8 +90,8 @@ export function DataCard({ onReset }: { onReset: () => void }) {
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 onClick={() => {
-                  dispatch({ type: 'reset' })
-                  onReset()
+                  dispatch({ type: 'reset' });
+                  onReset();
                 }}
               >
                 Reset
@@ -114,10 +114,10 @@ export function DataCard({ onReset }: { onReset: () => void }) {
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
-                  if (!pending) return
-                  dispatch({ type: 'restoreBackup', data: pending.data })
-                  onReset()
-                  toast.success('Backup restored')
+                  if (!pending) return;
+                  dispatch({ type: 'restoreBackup', data: pending.data });
+                  onReset();
+                  toast.success('Backup restored');
                 }}
               >
                 Restore
@@ -127,5 +127,5 @@ export function DataCard({ onReset }: { onReset: () => void }) {
         </AlertDialog>
       </CardContent>
     </Card>
-  )
+  );
 }

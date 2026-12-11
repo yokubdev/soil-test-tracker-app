@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
-import { FieldMap } from 'components/map'
-import { Card } from 'components/ui/card'
-import { totalAcres } from 'modules/fields'
-import type { FieldSummary } from 'modules/summary'
-import { round } from 'modules/targets'
-import type { Field } from 'types'
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { FieldMap } from 'components/map';
+import { Card } from 'components/ui/card';
+import { totalAcres } from 'modules/fields';
+import type { FieldSummary } from 'modules/summary';
+import { round } from 'modules/targets';
+import type { Field } from 'types';
 
 export function FieldMapCard({ fields, summaries }: { fields: Field[]; summaries: FieldSummary[] }) {
   return (
@@ -24,7 +24,7 @@ export function FieldMapCard({ fields, summaries }: { fields: Field[]; summaries
         <Swatch color="bg-green-500">On target</Swatch>
       </div>
     </Card>
-  )
+  );
 }
 
 function Swatch({ color, children }: { color: string; children: ReactNode }) {
@@ -33,5 +33,5 @@ function Swatch({ color, children }: { color: string; children: ReactNode }) {
       <span className={`size-2.5 rounded-[3px] ${color}`} />
       {children}
     </span>
-  )
+  );
 }

@@ -1,23 +1,23 @@
-import { Link } from 'react-router-dom'
-import { BoundaryUpload } from 'components/fields/BoundaryUpload'
-import { PageHeader } from 'components/layout'
-import { NeedBadge, Value } from 'components/values'
-import { Button } from 'components/ui/button'
-import { Card } from 'components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import { severityOf, useFieldSummaries, useSeason } from 'modules/summary'
-import { NUTRIENTS, round } from 'modules/targets'
+import { Link } from 'react-router-dom';
+import { BoundaryUpload } from 'components/fields/BoundaryUpload';
+import { PageHeader } from 'components/layout';
+import { NeedBadge, Value } from 'components/values';
+import { Button } from 'components/ui/button';
+import { Card } from 'components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table';
+import { severityOf, useFieldSummaries, useSeason } from 'modules/summary';
+import { NUTRIENTS, round } from 'modules/targets';
 
-const DOT = { urgent: 'bg-red-500', below: 'bg-amber-500', ok: 'bg-green-500', unsampled: 'bg-zinc-300' }
+const DOT = { urgent: 'bg-red-500', below: 'bg-amber-500', ok: 'bg-green-500', unsampled: 'bg-zinc-300' };
 
 export function FieldsPage() {
-  const summaries = useFieldSummaries()
-  const { season } = useSeason()
-  const growers = [...new Set(summaries.map((s) => s.field.grower))].sort()
+  const summaries = useFieldSummaries();
+  const { season } = useSeason();
+  const growers = [...new Set(summaries.map((s) => s.field.grower))].sort();
   const acres = round(
     summaries.reduce((sum, s) => sum + s.field.acres, 0),
     1,
-  )
+  );
 
   return (
     <>
@@ -35,7 +35,7 @@ export function FieldsPage() {
       {growers.map((grower) => {
         const rows = summaries
           .filter((s) => s.field.grower === grower)
-          .sort((a, b) => a.field.name.localeCompare(b.field.name))
+          .sort((a, b) => a.field.name.localeCompare(b.field.name));
         return (
           <Card key={grower} className="overflow-hidden">
             <div className="flex items-baseline justify-between px-4 py-3.5">
@@ -95,8 +95,8 @@ export function FieldsPage() {
               </TableBody>
             </Table>
           </Card>
-        )
+        );
       })}
     </>
-  )
+  );
 }

@@ -1,22 +1,22 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import { CheckSquare, Download, Map as MapIcon, MapPin, Sprout, TriangleAlert } from 'lucide-react'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'components/ui/select'
-import { needsAttention, useFieldSummaries, useSeason } from 'modules/summary'
-import { round } from 'modules/targets'
-import { useData } from 'store/app.store'
-import { cn } from 'lib/utils'
+import { NavLink, Outlet } from 'react-router-dom';
+import { CheckSquare, Download, Map as MapIcon, MapPin, Sprout, TriangleAlert } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'components/ui/select';
+import { needsAttention, useFieldSummaries, useSeason } from 'modules/summary';
+import { round } from 'modules/targets';
+import { useData } from 'store/app.store';
+import { cn } from 'lib/utils';
 
 export function MainLayout() {
-  const data = useData()
-  const summaries = useFieldSummaries()
-  const { season, setSeason, all } = useSeason()
-  const openReview = data.review.filter((r) => r.status === 'open').length
-  const flagged = needsAttention(summaries.filter((s) => s.samples.length > 0)).length
+  const data = useData();
+  const summaries = useFieldSummaries();
+  const { season, setSeason, all } = useSeason();
+  const openReview = data.review.filter((r) => r.status === 'open').length;
+  const flagged = needsAttention(summaries.filter((s) => s.samples.length > 0)).length;
   const acres = round(
     data.fields.reduce((sum, f) => sum + f.acres, 0),
     0,
-  )
-  const seasonSamples = summaries.reduce((n, s) => n + s.samples.length, 0)
+  );
+  const seasonSamples = summaries.reduce((n, s) => n + s.samples.length, 0);
 
   const links = [
     { to: '/', label: 'Needs attention', icon: TriangleAlert, end: true, hint: flagged || undefined },
@@ -24,7 +24,7 @@ export function MainLayout() {
     { to: '/map', label: 'Map', icon: MapPin, hint: acres ? `${acres} ac` : undefined },
     { to: '/review', label: 'To review', icon: CheckSquare, badge: openReview },
     { to: '/import', label: 'Import lab file', icon: Download },
-  ]
+  ];
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -95,5 +95,5 @@ export function MainLayout() {
         </div>
       </main>
     </div>
-  )
+  );
 }

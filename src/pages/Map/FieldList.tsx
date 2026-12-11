@@ -1,24 +1,24 @@
-import { Chip } from 'components/values'
-import { Card } from 'components/ui/card'
-import { totalAcres } from 'modules/fields'
-import { type FieldSummary, needsText, type Severity, severityOf } from 'modules/summary'
-import { round } from 'modules/targets'
-import { cn } from 'lib/utils'
-import { SEVERITY_BAR, SEVERITY_TONE } from './severity'
+import { Chip } from 'components/values';
+import { Card } from 'components/ui/card';
+import { totalAcres } from 'modules/fields';
+import { type FieldSummary, needsText, type Severity, severityOf } from 'modules/summary';
+import { round } from 'modules/targets';
+import { cn } from 'lib/utils';
+import { SEVERITY_BAR, SEVERITY_TONE } from './severity';
 
 interface Props {
-  summaries: FieldSummary[]
+  summaries: FieldSummary[];
   /** The fields to list, already sorted and filtered by the search. */
-  listed: FieldSummary[]
-  selectedId: string | null
-  onSelect: (id: string) => void
+  listed: FieldSummary[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 }
 
 export function FieldList({ summaries, listed, selectedId, onSelect }: Props) {
-  const total = round(totalAcres(summaries.map((s) => s.field)), 1)
+  const total = round(totalAcres(summaries.map((s) => s.field)), 1);
   const acresBy = (sev: Severity) =>
-    round(totalAcres(summaries.filter((s) => severityOf(s) === sev).map((s) => s.field)), 1)
-  const maxAcres = Math.max(1, ...summaries.map((s) => s.field.acres))
+    round(totalAcres(summaries.filter((s) => severityOf(s) === sev).map((s) => s.field)), 1);
+  const maxAcres = Math.max(1, ...summaries.map((s) => s.field.acres));
 
   return (
     <Card className="flex max-w-[320px] flex-[1_1_290px] flex-col gap-3.5 self-start p-4">
@@ -52,8 +52,8 @@ export function FieldList({ summaries, listed, selectedId, onSelect }: Props) {
       <span className="text-[13px] font-semibold">Fields</span>
       <ul className="flex flex-col gap-1">
         {listed.map((s) => {
-          const sev = severityOf(s)
-          const isSelected = s.field.id === selectedId
+          const sev = severityOf(s);
+          const isSelected = s.field.id === selectedId;
           return (
             <li key={s.field.id}>
               <button
@@ -88,10 +88,10 @@ export function FieldList({ summaries, listed, selectedId, onSelect }: Props) {
                 </span>
               </button>
             </li>
-          )
+          );
         })}
         {listed.length === 0 && <li className="p-3 text-sm text-muted-foreground">No field matches.</li>}
       </ul>
     </Card>
-  )
+  );
 }

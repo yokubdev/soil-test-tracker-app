@@ -1,5 +1,5 @@
-import type { Tone } from 'components/values'
-import type { ReviewReason } from 'types'
+import type { Tone } from 'components/values';
+import type { ReviewReason } from 'types';
 
 export const REASON: Record<ReviewReason, { label: string; tone: Tone }> = {
   'no-location': { label: 'No usable GPS', tone: 'red' },
@@ -11,4 +11,4 @@ export const REASON: Record<ReviewReason, { label: string; tone: Tone }> = {
   superseded: { label: 'Replaced by a newer report', tone: 'gray' },
   unreadable: { label: "Couldn't read", tone: 'red' },
   'no-results': { label: 'No results', tone: 'red' },
-}
+};

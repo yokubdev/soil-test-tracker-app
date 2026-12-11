@@ -1,32 +1,32 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Search } from 'lucide-react'
-import { NeedBadge, Value } from 'components/values'
-import { Card } from 'components/ui/card'
-import { Input } from 'components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs'
-import { priorityOf, type FieldSummary } from 'modules/summary'
-import { needLabel, NUTRIENTS } from 'modules/targets'
-import type { Nutrient } from 'types'
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Search } from 'lucide-react';
+import { NeedBadge, Value } from 'components/values';
+import { Card } from 'components/ui/card';
+import { Input } from 'components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs';
+import { priorityOf, type FieldSummary } from 'modules/summary';
+import { needLabel, NUTRIENTS } from 'modules/targets';
+import type { Nutrient } from 'types';
 
 interface Props {
   /** Sampled fields that need something, already in priority order for the filter. */
-  ranked: FieldSummary[]
-  sampled: FieldSummary[]
-  unsampled: number
-  filter: Nutrient | 'all'
-  onFilterChange: (filter: Nutrient | 'all') => void
+  ranked: FieldSummary[];
+  sampled: FieldSummary[];
+  unsampled: number;
+  filter: Nutrient | 'all';
+  onFilterChange: (filter: Nutrient | 'all') => void;
 }
 
 export function RankedFields({ ranked, sampled, unsampled, filter, onFilterChange }: Props) {
-  const [query, setQuery] = useState('')
-  const only = filter === 'all' ? undefined : filter
-  const q = query.trim().toLowerCase()
-  const shown = q ? ranked.filter((s) => `${s.field.name} ${s.field.grower}`.toLowerCase().includes(q)) : ranked
-  const topScore = Math.max(...ranked.map((s) => priorityOf(s, only)), 0.01)
-  const onTarget = sampled.filter((s) => s.needs.length === 0)
-  const needing = sampled.length - onTarget.length
+  const [query, setQuery] = useState('');
+  const only = filter === 'all' ? undefined : filter;
+  const q = query.trim().toLowerCase();
+  const shown = q ? ranked.filter((s) => `${s.field.name} ${s.field.grower}`.toLowerCase().includes(q)) : ranked;
+  const topScore = Math.max(...ranked.map((s) => priorityOf(s, only)), 0.01);
+  const onTarget = sampled.filter((s) => s.needs.length === 0);
+  const needing = sampled.length - onTarget.length;
 
   return (
     <Card className="overflow-hidden">
@@ -96,7 +96,7 @@ export function RankedFields({ ranked, sampled, unsampled, filter, onFilterChang
         </p>
       )}
     </Card>
-  )
+  );
 }
 
 function RankedRow({
@@ -105,10 +105,10 @@ function RankedRow({
   score,
   topScore,
 }: {
-  summary: FieldSummary
-  rank: number
-  score: number
-  topScore: number
+  summary: FieldSummary;
+  rank: number;
+  score: number;
+  topScore: number;
 }) {
   return (
     <TableRow>
@@ -144,5 +144,5 @@ function RankedRow({
         </div>
       </TableCell>
     </TableRow>
-  )
+  );
 }

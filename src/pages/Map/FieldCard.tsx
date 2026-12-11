@@ -1,14 +1,14 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { X } from 'lucide-react'
-import { Chip, Value } from 'components/values'
-import { Button } from 'components/ui/button'
-import { type FieldSummary, resultFor } from 'modules/summary'
-import { NUTRIENTS, nutrientWord, statusOf, targetText } from 'modules/targets'
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { X } from 'lucide-react';
+import { Chip, Value } from 'components/values';
+import { Button } from 'components/ui/button';
+import { type FieldSummary, resultFor } from 'modules/summary';
+import { NUTRIENTS, nutrientWord, statusOf, targetText } from 'modules/targets';
 
 export function FieldCard({ summary: s, rank, onClose }: { summary: FieldSummary; rank: number; onClose: () => void }) {
-  const below = s.needs.length
-  const lowSamples = s.samples.filter((x) => s.needs.some((n) => statusOf(resultFor(x, n), n) === 'below')).length
+  const below = s.needs.length;
+  const lowSamples = s.samples.filter((x) => s.needs.some((n) => statusOf(resultFor(x, n), n) === 'below')).length;
   return (
     <section
       aria-label={`${s.field.name} details`}
@@ -54,7 +54,7 @@ export function FieldCard({ summary: s, rank, onClose }: { summary: FieldSummary
         </Button>
       </div>
     </section>
-  )
+  );
 }
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
@@ -63,5 +63,5 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd className="text-lg font-bold">{children}</dd>
     </div>
-  )
+  );
 }

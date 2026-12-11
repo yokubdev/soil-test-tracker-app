@@ -1,11 +1,11 @@
-import { Card } from 'components/ui/card'
-import { recentActivity } from 'modules/summary'
-import type { Sample } from 'types'
-import { cn } from 'lib/utils'
+import { Card } from 'components/ui/card';
+import { recentActivity } from 'modules/summary';
+import type { Sample } from 'types';
+import { cn } from 'lib/utils';
 
 export function Activity({ samples }: { samples: Sample[] }) {
-  const items = recentActivity(samples)
-  if (items.length === 0) return null
+  const items = recentActivity(samples);
+  if (items.length === 0) return null;
   return (
     <Card className="flex flex-col gap-2.5 p-4">
       <h2 className="text-[15px] font-semibold">Activity</h2>
@@ -26,5 +26,5 @@ export function Activity({ samples }: { samples: Sample[] }) {
         ))}
       </ul>
     </Card>
-  )
+  );
 }

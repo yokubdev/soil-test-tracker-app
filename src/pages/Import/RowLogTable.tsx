@@ -1,28 +1,28 @@
-import { useState } from 'react'
-import { Chip } from 'components/values'
-import { Card } from 'components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs'
-import { type ImportSuccess, parsedRows, rowNeedsLook } from 'modules/import'
-import { useFieldName } from 'store/app.store'
-import { cn } from 'lib/utils'
+import { useState } from 'react';
+import { Chip } from 'components/values';
+import { Card } from 'components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs';
+import { type ImportSuccess, parsedRows, rowNeedsLook } from 'modules/import';
+import { useFieldName } from 'store/app.store';
+import { cn } from 'lib/utils';
 
-type Filter = 'all' | 'attention' | 'clean'
+type Filter = 'all' | 'attention' | 'clean';
 
-const OUTCOME_TONE = { assigned: 'green', review: 'orange', skipped: 'gray' } as const
+const OUTCOME_TONE = { assigned: 'green', review: 'orange', skipped: 'gray' } as const;
 
 /** Where every row of the file went, defaulting to the rows that need a look. */
 export function RowLogTable({ outcome }: { outcome: ImportSuccess }) {
-  const fieldName = useFieldName()
-  const [filter, setFilter] = useState<Filter>('attention')
-  const { rowLog } = outcome
+  const fieldName = useFieldName();
+  const [filter, setFilter] = useState<Filter>('attention');
+  const { rowLog } = outcome;
   const counts = {
     all: rowLog.length,
     attention: rowLog.filter(rowNeedsLook).length,
     clean: rowLog.filter((r) => !rowNeedsLook(r)).length,
-  }
-  const rows = rowLog.filter((r) => filter === 'all' || rowNeedsLook(r) === (filter === 'attention'))
-  const parsed = parsedRows(outcome)
+  };
+  const rows = rowLog.filter((r) => filter === 'all' || rowNeedsLook(r) === (filter === 'attention'));
+  const parsed = parsedRows(outcome);
 
   return (
     <Card className="overflow-hidden">
@@ -51,7 +51,7 @@ export function RowLogTable({ outcome }: { outcome: ImportSuccess }) {
         </TableHeader>
         <TableBody>
           {rows.map((r) => {
-            const p = parsed.get(r.rowNumber)
+            const p = parsed.get(r.rowNumber);
             return (
               <TableRow key={r.rowNumber}>
                 <TableCell className="tabular-nums text-muted-foreground">{r.rowNumber}</TableCell>
@@ -67,10 +67,10 @@ export function RowLogTable({ outcome }: { outcome: ImportSuccess }) {
                   {r.outcome === 'assigned' ? r.notes?.join(' ') || r.message : r.message}
                 </TableCell>
               </TableRow>
-            )
+            );
           })}
         </TableBody>
       </Table>
     </Card>
-  )
+  );
 }

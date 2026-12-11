@@ -1,12 +1,12 @@
-import { Link, useParams } from 'react-router-dom'
-import { Download, TriangleAlert } from 'lucide-react'
-import { PageHeader } from 'components/layout'
-import { FieldMap } from 'components/map/LazyFieldMap'
-import { TrendChart } from 'components/charts/TrendChart'
-import { Chip } from 'components/values'
-import { Button } from 'components/ui/button'
-import { Card } from 'components/ui/card'
-import { downloadFile, fileSlug, samplesCsv } from 'modules/export'
+import { Link, useParams } from 'react-router-dom';
+import { Download, TriangleAlert } from 'lucide-react';
+import { PageHeader } from 'components/layout';
+import { FieldMap } from 'components/map/LazyFieldMap';
+import { TrendChart } from 'components/charts/TrendChart';
+import { Chip } from 'components/values';
+import { Button } from 'components/ui/button';
+import { Card } from 'components/ui/card';
+import { downloadFile, fileSlug, samplesCsv } from 'modules/export';
 import {
   attentionDetail,
   attentionTitle,
@@ -14,20 +14,20 @@ import {
   needsAttention,
   useFieldSummaries,
   useSeason,
-} from 'modules/summary'
-import { NUTRIENTS } from 'modules/targets'
-import { useData } from 'store/app.store'
-import { dateRange } from 'lib/dates'
-import { Gauge } from './Gauge'
-import { SamplesTable } from './SamplesTable'
-import { Activity } from './Activity'
+} from 'modules/summary';
+import { NUTRIENTS } from 'modules/targets';
+import { useData } from 'store/app.store';
+import { dateRange } from 'lib/dates';
+import { Gauge } from './Gauge';
+import { SamplesTable } from './SamplesTable';
+import { Activity } from './Activity';
 
 export function FieldPage() {
-  const { id } = useParams()
-  const data = useData()
-  const { season } = useSeason()
-  const summaries = useFieldSummaries()
-  const summary = summaries.find((s) => s.field.id === id)
+  const { id } = useParams();
+  const data = useData();
+  const { season } = useSeason();
+  const summaries = useFieldSummaries();
+  const summary = summaries.find((s) => s.field.id === id);
 
   if (!summary) {
     return (
@@ -37,15 +37,15 @@ export function FieldPage() {
           Back to fields
         </Link>
       </p>
-    )
+    );
   }
 
-  const { field, samples, nutrients, needs } = summary
-  const sorted = [...samples].sort((a, b) => (a.sampleId || a.labNo).localeCompare(b.sampleId || b.labNo))
-  const rank = needsAttention(summaries.filter((s) => s.samples.length > 0)).indexOf(summary) + 1
-  const trend = fieldTrend(data.samples.filter((s) => s.fieldId === field.id))
-  const dates = [...new Set(samples.map((s) => s.dateSampled).filter(Boolean))].sort() as string[]
-  const labNames = [...new Set(samples.map((s) => s.fieldLabel.trim()).filter((l) => l && l !== field.name))]
+  const { field, samples, nutrients, needs } = summary;
+  const sorted = [...samples].sort((a, b) => (a.sampleId || a.labNo).localeCompare(b.sampleId || b.labNo));
+  const rank = needsAttention(summaries.filter((s) => s.samples.length > 0)).indexOf(summary) + 1;
+  const trend = fieldTrend(data.samples.filter((s) => s.fieldId === field.id));
+  const dates = [...new Set(samples.map((s) => s.dateSampled).filter(Boolean))].sort() as string[];
+  const labNames = [...new Set(samples.map((s) => s.fieldLabel.trim()).filter((l) => l && l !== field.name))];
 
   return (
     <>
@@ -155,5 +155,5 @@ export function FieldPage() {
         </div>
       </Card>
     </>
-  )
+  );
 }

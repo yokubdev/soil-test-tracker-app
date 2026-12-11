@@ -1,34 +1,34 @@
-import { useRef, useState } from 'react'
-import { PageHeader } from 'components/layout'
-import { Card } from 'components/ui/card'
-import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs'
-import { useSeason } from 'modules/summary'
-import { useData } from 'store/app.store'
-import { RowCard } from './RowCard'
-import { ReviewDetail } from './ReviewDetail'
+import { useRef, useState } from 'react';
+import { PageHeader } from 'components/layout';
+import { Card } from 'components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from 'components/ui/tabs';
+import { useSeason } from 'modules/summary';
+import { useData } from 'store/app.store';
+import { RowCard } from './RowCard';
+import { ReviewDetail } from './ReviewDetail';
 
 export function ReviewPage() {
-  const data = useData()
-  const { season } = useSeason()
-  const [tab, setTab] = useState<'open' | 'dismissed'>('open')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const items = data.review.filter((r) => r.status === tab).sort((a, b) => a.rowNumber - b.rowNumber)
-  const selected = items.find((i) => i.id === selectedId) ?? items[0] ?? null
+  const data = useData();
+  const { season } = useSeason();
+  const [tab, setTab] = useState<'open' | 'dismissed'>('open');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const items = data.review.filter((r) => r.status === tab).sort((a, b) => a.rowNumber - b.rowNumber);
+  const selected = items.find((i) => i.id === selectedId) ?? items[0] ?? null;
   const counts = {
     open: data.review.filter((r) => r.status === 'open').length,
     dismissed: data.review.filter((r) => r.status === 'dismissed').length,
-  }
-  const last = data.imports[0]
-  const list = useRef<HTMLDivElement>(null)
+  };
+  const last = data.imports[0];
+  const list = useRef<HTMLDivElement>(null);
 
   const move = (step: number) => {
-    if (!selected) return
-    const next = items[items.indexOf(selected) + step]
+    if (!selected) return;
+    const next = items[items.indexOf(selected) + step];
     if (next) {
-      setSelectedId(next.id)
-      list.current?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus()
+      setSelectedId(next.id);
+      list.current?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
     }
-  }
+  };
 
   return (
     <>
@@ -59,10 +59,10 @@ export function ReviewPage() {
             aria-label="Rows to review"
             className="flex min-w-0 max-w-[420px] flex-[1_1_340px] flex-col gap-2.5"
             onKeyDown={(e) => {
-              const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+              const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
               if (step) {
-                e.preventDefault()
-                move(step)
+                e.preventDefault();
+                move(step);
               }
             }}
           >
@@ -82,5 +82,5 @@ export function ReviewPage() {
         </div>
       )}
     </>
-  )
+  );
 }

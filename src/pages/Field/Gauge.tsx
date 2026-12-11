@@ -1,18 +1,18 @@
-import { Chip } from 'components/values'
-import { Card } from 'components/ui/card'
-import type { NutrientSummary } from 'modules/summary'
-import { formatMeasured, NUTRIENT_NAME, round, TARGETS, targetText } from 'modules/targets'
-import type { Nutrient } from 'types'
-import { cn } from 'lib/utils'
+import { Chip } from 'components/values';
+import { Card } from 'components/ui/card';
+import type { NutrientSummary } from 'modules/summary';
+import { formatMeasured, NUTRIENT_NAME, round, TARGETS, targetText } from 'modules/targets';
+import type { Nutrient } from 'types';
+import { cn } from 'lib/utils';
 
 export function Gauge({ nutrient: n, s }: { nutrient: Nutrient; s: NutrientSummary }) {
-  const t = TARGETS[n]
-  const span = t.max - t.min
-  const lo = Math.max(0, t.min - 1.5 * span)
-  const hi = t.max + span
-  const pct = (v: number) => Math.min(98, Math.max(2, ((v - lo) / (hi - lo)) * 100))
-  const digits = n === 'pH' ? 1 : 0
-  const below = s.status === 'below'
+  const t = TARGETS[n];
+  const span = t.max - t.min;
+  const lo = Math.max(0, t.min - 1.5 * span);
+  const hi = t.max + span;
+  const pct = (v: number) => Math.min(98, Math.max(2, ((v - lo) / (hi - lo)) * 100));
+  const digits = n === 'pH' ? 1 : 0;
+  const below = s.status === 'below';
   const chip =
     s.status === 'unknown' ? (
       <Chip tone="gray">No results</Chip>
@@ -24,8 +24,8 @@ export function Gauge({ nutrient: n, s }: { nutrient: Nutrient; s: NutrientSumma
       <Chip tone="gray">Above range</Chip>
     ) : (
       <Chip tone="green">On target</Chip>
-    )
-  const allCensored = s.samplesWithValue > 0 && s.min?.qualifier === '<' && s.max?.qualifier === '<'
+    );
+  const allCensored = s.samplesWithValue > 0 && s.min?.qualifier === '<' && s.max?.qualifier === '<';
   const detail =
     s.samplesWithValue === 0
       ? 'No results this season'
@@ -33,7 +33,7 @@ export function Gauge({ nutrient: n, s }: { nutrient: Nutrient; s: NutrientSumma
         ? `${n === 'pH' ? '' : 'ppm '}avg · all ${s.samplesWithValue} below detection`
         : s.samplesWithValue > 1 && s.min && s.max && s.min.value !== s.max.value
           ? `${n === 'pH' ? '' : 'ppm '}avg · range ${formatMeasured(s.min, digits)}–${formatMeasured(s.max, digits)}`
-          : `${n === 'pH' ? '' : 'ppm '}avg · ${s.samplesWithValue} sample${s.samplesWithValue > 1 ? 's' : ''}`
+          : `${n === 'pH' ? '' : 'ppm '}avg · ${s.samplesWithValue} sample${s.samplesWithValue > 1 ? 's' : ''}`;
 
   return (
     <Card className={cn('flex flex-col gap-3 p-[18px]', below && 'border-red-200 ring-[3px] ring-red-50')}>
@@ -67,5 +67,5 @@ export function Gauge({ nutrient: n, s }: { nutrient: Nutrient; s: NutrientSumma
         <span>{round(hi, digits)}</span>
       </div>
     </Card>
-  )
+  );
 }
