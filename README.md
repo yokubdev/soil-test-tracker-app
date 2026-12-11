@@ -17,17 +17,18 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
 
 ## What's in it
 
-- **Import** – takes the CSV exactly as the lab sends it. Every row ends up in one of three places, and the screen lists each one with the reason:
+- **Import** – takes the CSV exactly as the lab sends it. Nothing is saved until you've seen a preview of where every row will go. Every row ends up in one of three places, and the screen lists each one with the reason:
   - on a field,
   - on the **To review** list (with a suggested field where we can make one), or
   - skipped because that lab number is already in the tracker (so importing the same file twice is safe).
 - **Needs attention** – fields below target this season, ranked (rule below). Filter by lime / phosphorus / potash. Fields that are fine on average but have some low samples are listed separately as "low spots", so a single bad corner isn't hidden by the average.
-- **Fields** – map and table of every field. **Update boundaries** takes a new GeoJSON export from the mapping program, previews what changes (new, redrawn and removed fields, samples that move), then re-places GPS samples. Samples placed by hand stay put, and anything that no longer fits goes to review. Each field page shows grower, acres, averages vs. targets, how many samples are low, a map of the sample points, and every sample's results with low values in red.
+- **Map** – satellite map of every field with its name and acres, coloured by need (or by pH, P, K or size), sample points, and a side list of fields by acreage. Click a field for its numbers.
+- **Fields** – every field grouped by grower. **Update boundaries** takes a new GeoJSON export from the mapping program, previews what changes (new, redrawn and removed fields, samples that move), then re-places GPS samples. Samples placed by hand stay put, and anything that no longer fits goes to review. Each field page shows grower, acres, averages vs. targets, how many samples are low, a map of the sample points, and every sample's results with low values in red.
 - **Export** – the needs-attention list (as filtered) and each field's samples download as CSV that opens cleanly in Excel.
 - **Fixing mistakes** – edit a sample's results, move it to another field, or delete it (with undo). Edits and moves are recorded on the sample.
 - **Seasons and trends** – imports add up over the years. The sidebar picks which season every page shows (latest by default), and each field page charts the field average of pH, P and K per season against the target band. `sample-data/demo_fall_2024.csv` is a made-up earlier season for trying this out ("Add a demo 2024 season" on the import page).
 - **Backup and restore** – download all data as a JSON file and restore it later or on another computer. The import screen shows how much of the browser's ~5 MB storage is used.
-- **To review** – place a row on a field in one click, or dismiss it. Dismissed rows stay visible under the Dismissed tab.
+- **To review** – a list of the rows on one side and the selected row on the other, with its GPS point on the map and why it's there. Place it on the suggested field in one click, pick another, or set it aside. Set-aside rows stay visible in their own tab.
 
 ## What I found in the data, and what the app does about it
 
