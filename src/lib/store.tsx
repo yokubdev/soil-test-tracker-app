@@ -29,8 +29,25 @@ function initialData(): AppData {
   }
 }
 
+// Storage can be unavailable (private mode, sandboxed frames); the app still works, it just won't remember.
+function readStorage(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // ignore
+  }
+}
+
 function load(): AppData {
-  const raw = localStorage.getItem(STORAGE_KEY)
+  const raw = readStorage(STORAGE_KEY)
   if (!raw) return initialData()
   try {
     const data = JSON.parse(raw) as AppData
@@ -39,7 +56,7 @@ function load(): AppData {
     // fall through
   }
   // Keep whatever was there so it can be recovered by hand, then start clean.
-  localStorage.setItem(`${STORAGE_KEY}:unreadable-${Date.now()}`, raw)
+  writeStorage(`${STORAGE_KEY}:unreadable-${Date.now()}`, raw)
   return initialData()
 }
 
@@ -123,7 +140,7 @@ const StoreContext = createContext<{ data: AppData; dispatch: (a: Action) => voi
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, dispatch] = useReducer(reducer, undefined, load)
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    writeStorage(STORAGE_KEY, JSON.stringify(data))
   }, [data])
   const value = useMemo(() => ({ data, dispatch }), [data])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
