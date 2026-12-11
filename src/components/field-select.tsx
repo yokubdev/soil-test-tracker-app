@@ -1,5 +1,5 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useStore } from '@/lib/store'
+import { useData } from '@/lib/store'
 
 export function FieldSelect({
   value,
@@ -12,7 +12,7 @@ export function FieldSelect({
   exclude?: string
   className?: string
 }) {
-  const { data } = useStore()
+  const data = useData()
   const growers = [...new Set(data.fields.map((f) => f.grower))].sort()
   return (
     <Select value={value} onValueChange={onChange}>

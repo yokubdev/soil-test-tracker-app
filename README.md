@@ -2,7 +2,7 @@
 
 A small office tool for Harrow Agronomy: load the lab's fall soil-test spreadsheet, see each field's results against the university targets, and get a ranked list of fields that need lime, phosphorus or potash.
 
-React + TypeScript + Vite, shadcn/ui components, Leaflet for the map. Data is kept in the browser (localStorage); there is no server.
+React + TypeScript + Vite, shadcn/ui components, zustand for state, Leaflet for the map. Data is kept in the browser (localStorage); there is no server.
 
 ## Running it
 
@@ -87,7 +87,7 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 ```
 src/lib/domain/   import, matching, targets and ranking: plain TypeScript, unit tested
 src/lib/state.ts  app state reducer (unit tested)
-src/lib/store.tsx React context + localStorage
+src/lib/store.ts  zustand store, persisted to localStorage
 src/pages/        one file per screen
 src/components/   map, sample actions, shared bits; ui/ is shadcn/ui
 sample-data/      the files the client sent

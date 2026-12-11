@@ -2,11 +2,11 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Sprout } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useSeason } from '@/lib/season'
-import { useStore } from '@/lib/store'
+import { useData } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
 export function Layout() {
-  const { data } = useStore()
+  const data = useData()
   const { season, setSeason, all } = useSeason()
   const openReview = data.review.filter((r) => r.status === 'open').length
 

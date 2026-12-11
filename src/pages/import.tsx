@@ -20,14 +20,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { importLabFile, type ImportOutcome, type RowLogEntry } from '@/lib/domain/importer'
-import { useFieldName, useStore } from '@/lib/store'
+import { useData, useDispatch, useFieldName } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import exampleCsv from '../../sample-data/lab_results_fall_2026.csv?raw'
 
 type Done = Extract<ImportOutcome, { ok: true }>
 
 export function ImportPage() {
-  const { data, dispatch } = useStore()
+  const data = useData()
+  const dispatch = useDispatch()
   const [result, setResult] = useState<Done | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)

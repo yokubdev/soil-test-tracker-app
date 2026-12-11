@@ -6,10 +6,10 @@ import { Card } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { NUTRIENTS } from '@/lib/domain/targets'
 import { useFieldSummaries } from '@/lib/season'
-import { useStore } from '@/lib/store'
+import { useData } from '@/lib/store'
 
 export function FieldsPage() {
-  const { data } = useStore()
+  const data = useData()
   const summaries = useFieldSummaries()
   const flagged = new Set(summaries.filter((s) => s.needs.length).map((s) => s.field.id))
   const byGrower = [...summaries].sort(

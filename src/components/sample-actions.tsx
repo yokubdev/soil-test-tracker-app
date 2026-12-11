@@ -22,7 +22,7 @@ import { parseMeasured } from '@/lib/domain/csv'
 import { validateResults } from '@/lib/domain/targets'
 import type { Sample, SampleResults } from '@/lib/domain/types'
 import { formatMeasured } from '@/lib/domain/units'
-import { useFieldName, useStore } from '@/lib/store'
+import { useDispatch, useFieldName } from '@/lib/store'
 
 type Mode = 'edit' | 'move' | 'delete' | null
 
@@ -63,7 +63,7 @@ const EDITABLE: { key: keyof SampleResults; label: string }[] = [
 ]
 
 function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const { dispatch } = useStore()
+  const dispatch = useDispatch()
   const [values, setValues] = useState(() =>
     Object.fromEntries(
       EDITABLE.map(({ key }) => {
@@ -136,7 +136,7 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
 }
 
 function MoveDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const { dispatch } = useStore()
+  const dispatch = useDispatch()
   const fieldName = useFieldName()
   const [target, setTarget] = useState<string>()
 
@@ -173,7 +173,7 @@ function MoveDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
 }
 
 function DeleteDialog({ sample, onClose }: { sample: Sample; onClose: () => void }) {
-  const { dispatch } = useStore()
+  const dispatch = useDispatch()
   const remove = () => {
     dispatch({ type: 'delete', sampleId: sample.id })
     toast(`Deleted ${sample.sampleId || sample.labNo}`, {
