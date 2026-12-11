@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 23% 97%;
+    --foreground: 150 10% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 10% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 10% 12%;
+    --primary: 152 38% 24%;
+    --primary-foreground: 40 30% 97%;
+    --secondary: 40 18% 92%;
+    --secondary-foreground: 150 10% 15%;
+    --muted: 40 15% 93%;
+    --muted-foreground: 150 5% 40%;
+    --accent: 40 20% 90%;
+    --accent-foreground: 150 10% 12%;
+    --destructive: 4 70% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 40 12% 86%;
+    --input: 40 12% 82%;
+    --ring: 152 38% 30%;
+    --radius: 0.375rem;
+
+    --need-lime: 205 65% 38%;
+    --need-p: 22 82% 44%;
+    --need-k: 280 32% 44%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'tnum' 1;
+  }
+}
+
+.leaflet-container {
+  font: inherit;
+  background: hsl(var(--muted));
+}
