@@ -2,18 +2,8 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FileUp } from 'lucide-react'
 import { toast } from 'sonner'
+import { DataCard } from '@/components/data-card'
 import { PageHeader } from '@/components/layout'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -142,33 +132,7 @@ export function ImportPage() {
         </Card>
       )}
 
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
-            Reset all data…
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset all data?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Removes every imported sample, review item and edit from this browser. Field boundaries are kept.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                dispatch({ type: 'reset' })
-                setResult(null)
-              }}
-            >
-              Reset
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DataCard onReset={() => setResult(null)} />
     </>
   )
 }
