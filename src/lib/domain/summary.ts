@@ -1,0 +1,77 @@
+import { NUTRIENTS, shortfall, statusOf, type Status } from './targets'
+import type { Field, Measured, Nutrient, Sample, SampleResults } from './types'
+import { round } from './units'
+
+const RESULT_KEY: Record<Nutrient, keyof SampleResults> = { pH: 'pH', P: 'pPpm', K: 'kPpm' }
+
+export function resultFor(s: Sample, n: Nutrient): Measured | null {
+  return s.results[RESULT_KEY[n]]
+}
+
+export function seasonOf(s: Sample): string {
+  const year = (s.dateSampled ?? s.reportDate ?? '').slice(0, 4)
+  return year ? `Fall ${year}` : 'Undated'
+}
+
+export function seasons(samples: Sample[]): string[] {
+  return [...new Set(samples.map(seasonOf))].sort().reverse()
+}
+
+export interface NutrientSummary {
+  nutrient: Nutrient
+  /** Field average. With "<" values we use the detection limit, so the true average is at most this. */
+  average: Measured | null
+  status: Status
+  samplesBelow: number
+  samplesWithValue: number
+  shortfall: number
+}
+
+export interface FieldSummary {
+  field: Field
+  samples: Sample[]
+  nutrients: Record<Nutrient, NutrientSummary>
+  needs: Nutrient[]
+  score: number
+}
+
+export function summarizeNutrient(samples: Sample[], nutrient: Nutrient): NutrientSummary {
+  const values = samples.map((s) => resultFor(s, nutrient)).filter((m): m is Measured => m != null)
+  if (values.length === 0)
+    return { nutrient, average: null, status: 'unknown', samplesBelow: 0, samplesWithValue: 0, shortfall: 0 }
+  const mean = values.reduce((sum, m) => sum + m.value, 0) / values.length
+  const censored = values.some((m) => m.qualifier === '<')
+  const average: Measured = { value: round(mean, nutrient === 'pH' ? 2 : 1), ...(censored && { qualifier: '<' }) }
+  const status = statusOf(average, nutrient)
+  return {
+    nutrient,
+    average,
+    status,
+    samplesBelow: values.filter((m) => statusOf(m, nutrient) === 'below').length,
+    samplesWithValue: values.length,
+    shortfall: status === 'below' ? shortfall(average.value, nutrient) : 0,
+  }
+}
+
+export function summarizeField(field: Field, samples: Sample[]): FieldSummary {
+  const nutrients = Object.fromEntries(NUTRIENTS.map((n) => [n, summarizeNutrient(samples, n)])) as Record<
+    Nutrient,
+    NutrientSummary
+  >
+  const needs = NUTRIENTS.filter((n) => nutrients[n].status === 'below')
+  const score = needs.reduce((sum, n) => sum + nutrients[n].shortfall, 0)
+  return { field, samples, nutrients, needs, score }
+}
+
+/**
+ * The "needs attention" order:
+ *   1. Sum each field's shortfalls (see `shortfall` in targets.ts); biggest total first.
+ *   2. Ties go to the bigger field, since more acres are affected.
+ * With a nutrient filter, only that nutrient's shortfall counts.
+ */
+export function needsAttention(summaries: FieldSummary[], only?: Nutrient): FieldSummary[] {
+  const scoreOf = (s: FieldSummary) => (only ? s.nutrients[only].shortfall : s.score)
+  return summaries
+    .filter((s) => (only ? s.needs.includes(only) : s.needs.length > 0))
+    .sort((a, b) => scoreOf(b) - scoreOf(a) || b.field.acres - a.field.acres)
+}
