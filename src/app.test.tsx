@@ -13,6 +13,15 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+type User = ReturnType<typeof userEvent.setup>
+
+/** Picks one of the bundled files, checks the preview, then confirms the import. */
+async function importFile(user: User, button = 'Use the fall 2026 file') {
+  await user.click(await screen.findByRole('button', { name: button }))
+  await user.click(await screen.findByRole('button', { name: /^Import \d+ rows$/ }))
+  await screen.findByText(/placed on fields/)
+}
+
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
@@ -27,15 +36,19 @@ it('imports the lab file, then places a row from the review list', async () => {
   renderAt('/import')
 
   await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
-  expect(await screen.findByText(/54 rows:/)).toBeTruthy()
+  // Nothing is saved until the preview is confirmed.
+  expect(await screen.findByText('Will be placed')).toBeTruthy()
   expect(screen.getByText(/No usable GPS point/)).toBeTruthy()
+  expect(useAppStore.getState().data.samples).toHaveLength(0)
+  await user.click(screen.getByRole('button', { name: /^Import \d+ rows$/ }))
+  expect(await screen.findByText(/54 rows: 51 placed on fields/)).toBeTruthy()
 
   await user.click(screen.getByRole('link', { name: /To review/ }))
-  expect(await screen.findByRole('tab', { name: 'Open (3)' })).toBeTruthy()
+  expect(await screen.findByRole('tab', { name: 'Open · 3' })).toBeTruthy()
 
-  const card = screen.getByText('H26-023').closest('[class*="rounded"]') as HTMLElement
-  await user.click(within(card).getByRole('button', { name: 'Place on field' }))
-  expect(await screen.findByRole('tab', { name: 'Open (2)' })).toBeTruthy()
+  await user.click(screen.getByRole('option', { name: /H26-023/ }))
+  await user.click(await screen.findByRole('button', { name: 'Place on Home Place' }))
+  expect(await screen.findByRole('tab', { name: 'Open · 2' })).toBeTruthy()
 
   // It's persisted, so the office doesn't lose work on refresh.
   const saved = JSON.parse(localStorage.getItem('soil-test-tracker')!)
@@ -45,18 +58,23 @@ it('imports the lab file, then places a row from the review list', async () => {
 it('ranks fields on the needs attention page', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
-  await user.click(screen.getByRole('link', { name: 'Needs attention' }))
-  await screen.findByRole('heading', { name: /Needs attention · Fall 2026/ })
+  await importFile(user)
+  await user.click(screen.getByRole('link', { name: /Needs attention/ }))
+  await screen.findByRole('heading', { name: 'Needs attention' })
+  expect(screen.getByText(/^Fall 2026 · imported/)).toBeTruthy()
 
-  const rows = (await screen.findAllByRole('row')).slice(1).map((r) => within(r).getAllByRole('cell')[1].textContent)
+  const table = screen.getAllByRole('table')[0]
+  const rows = within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[1].querySelector('span')!.textContent)
   expect(rows).toEqual(['Schoolhouse', 'Home Place', 'Mill Lot', 'Creek Bottom', 'North 40'])
 })
 
 it('lists fields with low spots separately from the ranked list', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
+  await importFile(user)
 
   // One low pH sample on Ridge: the field average stays on target.
   const { data, dispatch } = useAppStore.getState()
@@ -70,7 +88,7 @@ it('lists fields with low spots separately from the ranked list', async () => {
     }),
   )
 
-  await user.click(screen.getByRole('link', { name: 'Needs attention' }))
+  await user.click(screen.getByRole('link', { name: /Needs attention/ }))
   const card = (await screen.findByText(/but with low spots/)).closest('[class*="rounded"]') as HTMLElement
   expect(within(card).getByText('Ridge')).toBeTruthy()
   expect(within(card).getByText(/1 of 9 samples below target/)).toBeTruthy()
@@ -79,8 +97,9 @@ it('lists fields with low spots separately from the ranked list', async () => {
 it('restores a backup after a reset', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
+  await importFile(user)
   const backup = createBackup(useAppStore.getState().data)
+  await user.click(screen.getByRole('button', { name: 'Import another file' }))
 
   await user.click(screen.getByRole('button', { name: 'Reset all data…' }))
   await user.click(screen.getByRole('button', { name: 'Reset' }))
@@ -96,10 +115,9 @@ it('restores a backup after a reset', async () => {
 it('shows a second season as a trend on the field page', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
-  await screen.findByText(/54 rows:/)
-  await user.click(screen.getByRole('button', { name: 'Add a demo 2024 season' }))
-  await screen.findByText(/52 rows:/)
+  await importFile(user)
+  await user.click(screen.getByRole('button', { name: 'Import another file' }))
+  await importFile(user, 'Add a demo 2024 season')
   cleanup()
 
   const millLot = useAppStore.getState().data.fields.find((f) => f.name === 'Mill Lot')!

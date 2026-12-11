@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Field, Measured, Sample } from './types'
-import { fieldTrend, needsAttention, seasonOf, seasons, summarizeField, summarizeNutrient } from './summary'
+import { fieldTrend, needsAttention, seasonOf, seasons, severityOf, summarizeField, summarizeNutrient } from './summary'
 import { shortfall, statusOf } from './targets'
 
 const field = (name: string, acres: number): Field => ({
@@ -135,5 +135,15 @@ describe('fieldTrend', () => {
     ])
     expect(trend.map((p) => p.season)).toEqual(['Fall 2024', 'Fall 2026'])
     expect(trend[1]).toMatchObject({ samples: 2, pH: { value: 6.5 } })
+  })
+})
+
+describe('severityOf', () => {
+  it('grades fields by total shortfall', () => {
+    const f = field('A', 10)
+    expect(severityOf(summarizeField(f, []))).toBe('unsampled')
+    expect(severityOf(summarizeField(f, [sample('a', 6.5, 40, 150)]))).toBe('ok')
+    expect(severityOf(summarizeField(f, [sample('a', 6.0, 40, 150)]))).toBe('below')
+    expect(severityOf(summarizeField(f, [sample('a', 6.5, { value: 5, qualifier: '<' }, 150)]))).toBe('urgent')
   })
 })

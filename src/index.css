@@ -4,30 +4,32 @@
 
 @layer base {
   :root {
-    --background: 40 23% 97%;
-    --foreground: 150 10% 12%;
+    --background: 0 0% 98%;
+    --foreground: 240 6% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 150 10% 12%;
+    --card-foreground: 240 6% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 150 10% 12%;
-    --primary: 152 38% 24%;
-    --primary-foreground: 40 30% 97%;
-    --secondary: 40 18% 92%;
-    --secondary-foreground: 150 10% 15%;
-    --muted: 40 15% 93%;
-    --muted-foreground: 150 5% 40%;
-    --accent: 40 20% 90%;
-    --accent-foreground: 150 10% 12%;
-    --destructive: 4 70% 45%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 12% 86%;
-    --input: 40 12% 82%;
-    --ring: 152 38% 30%;
-    --radius: 0.375rem;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 240 5% 65%;
+    --radius: 0.625rem;
 
-    --need-lime: 205 65% 38%;
-    --need-p: 22 82% 44%;
-    --need-k: 280 32% 44%;
+    /* Harrow green, used for the logo and "do it" actions in the review queue. */
+    --brand: 142 72% 29%;
+    --need-lime: 224 76% 48%;
+    --need-p: 17 88% 40%;
+    --need-k: 263 70% 50%;
   }
 }
 
@@ -43,19 +45,32 @@
 
 .leaflet-container {
   font: inherit;
-  background: hsl(var(--muted));
+  background: #55613f;
 }
 
-/* Field names drawn on the overview map. */
-.leaflet-tooltip.field-label {
-  background: transparent;
+/* Name + acres chips drawn on the map (Leaflet divIcons). */
+.field-chip {
+  background: none;
   border: 0;
-  box-shadow: none;
-  color: #fff;
-  font-weight: 600;
-  font-size: 12px;
-  text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
 }
-.leaflet-tooltip.field-label::before {
-  display: none;
+.field-chip > div {
+  transform: translate(-50%, -50%);
+  width: max-content;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  text-align: center;
+  line-height: 1.2;
+  color: #18181b;
+  cursor: pointer;
+}
+.field-chip b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.field-chip span {
+  font-size: 11px;
+  color: #52525b;
 }
