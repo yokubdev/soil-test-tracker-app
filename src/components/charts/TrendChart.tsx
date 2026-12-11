@@ -1,7 +1,6 @@
-import { statusOf, TARGETS } from 'modules/targets'
+import { formatMeasured, statusOf, TARGETS } from 'modules/targets'
 import type { SeasonPoint } from 'modules/summary'
 import type { Nutrient } from 'types'
-import { formatMeasured } from 'modules/targets'
 
 const W = 260
 const H = 120

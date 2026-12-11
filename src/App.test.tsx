@@ -3,10 +3,10 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { AppProviders } from './App'
-import { routes } from './router'
 import { createBackup } from 'modules/backup'
 import { useAppStore } from 'store/app.store'
+import { AppProviders } from './App'
+import { routes } from './router'
 
 beforeEach(() => {
   localStorage.clear()

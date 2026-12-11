@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createBackup, readBackup } from './backup'
 import type { AppData } from 'types'
+import { createBackup, readBackup } from './backup'
 
 const data: AppData = { version: 1, fields: [], samples: [], review: [], imports: [], deletedLabNos: ['L1'] }
 

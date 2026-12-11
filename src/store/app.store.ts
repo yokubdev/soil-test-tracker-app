@@ -2,10 +2,10 @@ import { useCallback } from 'react'
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import type { FeatureCollection } from 'geojson'
-import seedBoundaries from '../data/fields.geojson?raw'
 import config from 'config'
 import type { AppData } from 'types'
-import { createReducer, initialData, type Action } from './app.reducer'
+import seedBoundaries from '../data/fields.geojson?raw'
+import { type Action, createReducer, initialData } from './app.reducer'
 
 const STORAGE_KEY = config.storage.key
 const LEGACY_KEY = config.storage.legacy_key

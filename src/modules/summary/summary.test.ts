@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { Field, Measured, Sample } from 'types'
-import { fieldTrend, needsAttention, seasonOf, seasons, severityOf, summarizeField, summarizeNutrient } from './summary'
 import { shortfall, statusOf } from 'modules/targets'
+import {
+  bySeverity,
+  fieldTrend,
+  needsAttention,
+  needsText,
+  seasonOf,
+  seasons,
+  severityOf,
+  summarizeField,
+  summarizeNutrient,
+} from './summary'
 
 const field = (name: string, acres: number): Field => ({
   id: name,
@@ -145,5 +155,23 @@ describe('severityOf', () => {
     expect(severityOf(summarizeField(f, [sample('a', 6.5, 40, 150)]))).toBe('ok')
     expect(severityOf(summarizeField(f, [sample('a', 6.0, 40, 150)]))).toBe('below')
     expect(severityOf(summarizeField(f, [sample('a', 6.5, { value: 5, qualifier: '<' }, 150)]))).toBe('urgent')
+  })
+})
+
+describe('bySeverity', () => {
+  it('lists urgent fields first and fields on target last', () => {
+    const ok = summarizeField(field('Ok', 80), [sample('Ok', 6.5, 40, 150)])
+    const none = summarizeField(field('None', 90), [])
+    const low = summarizeField(field('Low', 10), [sample('Low', 6.0, 40, 150)])
+    const urgent = summarizeField(field('Urgent', 5), [sample('Urgent', 6.5, 5, 150)])
+    expect(bySeverity([ok, none, low, urgent]).map((s) => s.field.name)).toEqual(['Urgent', 'Low', 'None', 'Ok'])
+  })
+})
+
+describe('needsText', () => {
+  it('reads like the field list chips', () => {
+    expect(needsText(summarizeField(field('A', 1), []))).toBe('No samples')
+    expect(needsText(summarizeField(field('A', 1), [sample('A', 6.5, 40, 150)]))).toBe('On target')
+    expect(needsText(summarizeField(field('A', 1), [sample('A', 6.0, 20, 150)]))).toBe('Needs lime · Low P')
   })
 })

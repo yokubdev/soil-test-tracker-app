@@ -14,9 +14,9 @@ import {
 } from 'react-leaflet'
 import { useNavigate } from 'react-router-dom'
 import type { Field, Nutrient, Sample } from 'types'
-import { NUTRIENTS, statusOf, type Status } from 'modules/targets'
+import { NUTRIENTS, type Status, statusOf } from 'modules/targets'
 import config from 'config'
-import { resultFor, severityOf, type FieldSummary, type Severity } from 'modules/summary'
+import { type FieldSummary, resultFor, type Severity, severityOf } from 'modules/summary'
 
 export type ColorBy = 'needs' | Nutrient | 'acres'
 

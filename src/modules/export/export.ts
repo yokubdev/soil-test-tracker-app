@@ -1,7 +1,6 @@
-import { resultFor, type FieldSummary } from 'modules/summary'
-import { needLabel, NUTRIENTS, statusOf } from 'modules/targets'
+import { type FieldSummary, resultFor } from 'modules/summary'
+import { formatMeasured, needLabel, NUTRIENTS, statusOf } from 'modules/targets'
 import type { Measured, Sample } from 'types'
-import { formatMeasured } from 'modules/targets'
 
 const num = (m: Measured | null, digits: number) => (m ? formatMeasured(m, digits) : '')
 

@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from 'components/ui/alert-dialog'
 import { Button } from 'components/ui/button'
-import { applyBoundaries, readBoundaries, type BoundaryChange } from 'modules/fields'
+import { applyBoundaries, type BoundaryChange, readBoundaries } from 'modules/fields'
 import type { Field } from 'types'
 import { useData, useDispatch } from 'store/app.store'
 

@@ -1,7 +1,7 @@
 import type { FeatureCollection } from 'geojson'
-import { fieldsContaining, fieldsFromGeoJSON, isUsableCoordinate } from './fields'
 import { notesFor } from 'modules/import'
 import type { AppData, Field, ReviewItem, Sample } from 'types'
+import { fieldsContaining, fieldsFromGeoJSON, isUsableCoordinate } from './fields'
 
 export type BoundaryParse = { ok: true; fields: Field[] } | { ok: false; error: string }
 

@@ -1,9 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { CheckSquare, Download, MapPin, Map as MapIcon, Sprout, TriangleAlert } from 'lucide-react'
+import { CheckSquare, Download, Map as MapIcon, MapPin, Sprout, TriangleAlert } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'components/ui/select'
-import { needsAttention } from 'modules/summary'
+import { needsAttention, useFieldSummaries, useSeason } from 'modules/summary'
 import { round } from 'modules/targets'
-import { useFieldSummaries, useSeason } from 'modules/summary'
 import { useData } from 'store/app.store'
 import { cn } from 'lib/utils'
 

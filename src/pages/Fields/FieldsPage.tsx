@@ -5,10 +5,8 @@ import { NeedBadge, Value } from 'components/values'
 import { Button } from 'components/ui/button'
 import { Card } from 'components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from 'components/ui/table'
-import { severityOf } from 'modules/summary'
-import { NUTRIENTS } from 'modules/targets'
-import { round } from 'modules/targets'
-import { useFieldSummaries, useSeason } from 'modules/summary'
+import { severityOf, useFieldSummaries, useSeason } from 'modules/summary'
+import { NUTRIENTS, round } from 'modules/targets'
 
 const DOT = { urgent: 'bg-red-500', below: 'bg-amber-500', ok: 'bg-green-500', unsampled: 'bg-zinc-300' }
 

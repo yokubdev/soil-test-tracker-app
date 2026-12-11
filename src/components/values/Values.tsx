@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
-import { needLabel, statusOf, targetText, type Status } from 'modules/targets'
+import { formatMeasured, needLabel, type Status, statusOf, targetText } from 'modules/targets'
 import type { Measured, Nutrient } from 'types'
-import { formatMeasured } from 'modules/targets'
 import { cn } from 'lib/utils'
 
 const TONE = {

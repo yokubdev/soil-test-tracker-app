@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { needsAttentionCsv, samplesCsv, toCsv } from './export'
 import { fieldsFromGeoJSON } from 'modules/fields'
 import { importLabFile } from 'modules/import'
 import { needsAttention, summarizeField } from 'modules/summary'
+import { needsAttentionCsv, samplesCsv, toCsv } from './export'
 
 describe('toCsv', () => {
   it('quotes commas, quotes and line breaks', () => {

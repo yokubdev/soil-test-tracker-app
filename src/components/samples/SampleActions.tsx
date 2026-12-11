@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { MoreHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
-import { FieldSelect } from './FieldSelect'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,12 +22,12 @@ import {
 } from 'components/ui/dropdown-menu'
 import { Input } from 'components/ui/input'
 import { Label } from 'components/ui/label'
-import { DistanceWarning } from './DistanceWarning'
 import { parseMeasured } from 'modules/import'
-import { validateResults } from 'modules/targets'
+import { formatMeasured, validateResults } from 'modules/targets'
 import type { Sample, SampleResults } from 'types'
-import { formatMeasured } from 'modules/targets'
 import { useDispatch, useFieldName } from 'store/app.store'
+import { FieldSelect } from './FieldSelect'
+import { DistanceWarning } from './DistanceWarning'
 
 type Mode = 'edit' | 'move' | 'delete' | null
 

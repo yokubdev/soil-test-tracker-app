@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import type { FeatureCollection } from 'geojson'
 import { describe, expect, it } from 'vitest'
-import { applyBoundaries, readBoundaries } from './boundaries'
-import { fieldsFromGeoJSON } from './fields'
 import { importLabFile } from 'modules/import'
 import type { AppData } from 'types'
+import { applyBoundaries, readBoundaries } from './boundaries'
+import { fieldsFromGeoJSON } from './fields'
 
 const geojson = readFileSync('sample-data/fields.geojson', 'utf8')
 const fields = fieldsFromGeoJSON(JSON.parse(geojson))

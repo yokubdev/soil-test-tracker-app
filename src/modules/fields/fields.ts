@@ -46,6 +46,10 @@ export function acresOf(geometry: Polygon | MultiPolygon): number {
 }
 
 /** Every field whose boundary contains the point (boundary counts as inside). */
+export function totalAcres(fields: Pick<Field, 'acres'>[]): number {
+  return fields.reduce((sum, f) => sum + f.acres, 0)
+}
+
 export function fieldsContaining(fields: Field[], lat: number, lng: number): Field[] {
   const p = point([lng, lat])
   return fields.filter((f) => booleanPointInPolygon(p, f.geometry))
@@ -183,4 +187,10 @@ export function suggestFieldByName(fields: Field[], growerLabel: string, fieldLa
   const byGrower = growerLabel.trim() ? fields.filter((f) => growerMatches(growerLabel, f.grower)) : fields
   const matches = byGrower.filter((f) => labelMatchesName(fieldLabel, f.name))
   return matches.length === 1 ? matches[0] : null
+}
+
+/** Rough "is any corner of this field within ~500 m" check; good enough to pick what to show on a small map. */
+export function withinDegrees(f: Field, lat: number, lng: number, deg: number): boolean {
+  const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((p) => p[0])
+  return rings.some((ring) => ring.some(([x, y]) => Math.abs(y - lat) < deg && Math.abs(x - lng) < deg * 1.3))
 }

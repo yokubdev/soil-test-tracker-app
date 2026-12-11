@@ -19,6 +19,13 @@ export const TARGETS: Record<Nutrient, Target> = {
 
 export const NUTRIENTS: Nutrient[] = ['pH', 'P', 'K']
 
+export const NUTRIENT_NAME: Record<Nutrient, string> = { pH: 'pH', P: 'Phosphorus', K: 'Potash' }
+
+/** The name as it reads mid-sentence: "pH", "phosphorus", "potash". */
+export function nutrientWord(n: Nutrient): string {
+  return n === 'pH' ? 'pH' : NUTRIENT_NAME[n].toLowerCase()
+}
+
 export type Status = 'below' | 'within' | 'above' | 'unknown'
 
 export function statusOf(m: Measured | null, nutrient: Nutrient): Status {

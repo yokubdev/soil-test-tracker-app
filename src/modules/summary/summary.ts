@@ -1,6 +1,5 @@
-import { NUTRIENTS, shortfall, statusOf, type Status } from 'modules/targets'
+import { NUTRIENTS, round, shortfall, type Status, statusOf } from 'modules/targets'
 import type { Field, Measured, Nutrient, Sample, SampleResults } from 'types'
-import { round } from 'modules/targets'
 
 const RESULT_KEY: Record<Nutrient, keyof SampleResults> = { pH: 'pH', P: 'pPpm', K: 'kPpm' }
 
@@ -125,10 +124,14 @@ export function summarizeField(field: Field, samples: Sample[]): FieldSummary {
  * With a nutrient filter, only that nutrient's shortfall counts.
  */
 export function needsAttention(summaries: FieldSummary[], only?: Nutrient): FieldSummary[] {
-  const scoreOf = (s: FieldSummary) => (only ? s.nutrients[only].shortfall : s.score)
   return summaries
     .filter((s) => (only ? s.needs.includes(only) : s.needs.length > 0))
-    .sort((a, b) => scoreOf(b) - scoreOf(a) || b.field.acres - a.field.acres)
+    .sort((a, b) => priorityOf(b, only) - priorityOf(a, only) || b.field.acres - a.field.acres)
+}
+
+/** The overall score, or the shortfall on one nutrient when the list is filtered to it. */
+export function priorityOf(s: FieldSummary, only?: Nutrient): number {
+  return only ? s.nutrients[only].shortfall : s.score
 }
 
 export type Severity = 'urgent' | 'below' | 'ok' | 'unsampled'
@@ -144,3 +147,22 @@ export function severityOf(s: FieldSummary): Severity {
 }
 
 export const URGENT_SCORE = 0.75
+
+const SEVERITY_ORDER: Record<Severity, number> = { urgent: 0, below: 1, unsampled: 2, ok: 3 }
+
+/** Worst first, then by priority score, then bigger fields first. */
+export function bySeverity(summaries: FieldSummary[]): FieldSummary[] {
+  return [...summaries].sort(
+    (a, b) =>
+      SEVERITY_ORDER[severityOf(a)] - SEVERITY_ORDER[severityOf(b)] ||
+      b.score - a.score ||
+      b.field.acres - a.field.acres,
+  )
+}
+
+/** Short label for a field's needs: "Needs lime · Low P", "On target" or "No samples". */
+export function needsText(s: FieldSummary): string {
+  if (s.samples.length === 0) return 'No samples'
+  if (s.needs.length === 0) return 'On target'
+  return s.needs.map((n) => (n === 'pH' ? 'Needs lime' : `Low ${n}`)).join(' · ')
+}

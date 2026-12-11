@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { seasonOf, seasons, summarizeField, type FieldSummary } from './summary'
 import { useAppStore } from 'store/app.store'
+import { type FieldSummary, seasonOf, seasons, summarizeField } from './summary'
 
 export function useSeason() {
   const samples = useAppStore((s) => s.data.samples)
