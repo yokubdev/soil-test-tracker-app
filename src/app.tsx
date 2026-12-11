@@ -12,6 +12,7 @@ export const routes: RouteObject[] = [
       { path: '/', lazy: async () => ({ Component: (await import('@/pages/attention')).AttentionPage }) },
       { path: '/fields', lazy: async () => ({ Component: (await import('@/pages/fields')).FieldsPage }) },
       { path: '/fields/:id', lazy: async () => ({ Component: (await import('@/pages/field')).FieldPage }) },
+      { path: '/map', lazy: async () => ({ Component: (await import('@/pages/map')).MapPage }) },
       { path: '/review', lazy: async () => ({ Component: (await import('@/pages/review')).ReviewPage }) },
       { path: '/import', lazy: async () => ({ Component: (await import('@/pages/import')).ImportPage }) },
     ],

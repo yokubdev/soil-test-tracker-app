@@ -130,3 +130,17 @@ export function needsAttention(summaries: FieldSummary[], only?: Nutrient): Fiel
     .filter((s) => (only ? s.needs.includes(only) : s.needs.length > 0))
     .sort((a, b) => scoreOf(b) - scoreOf(a) || b.field.acres - a.field.acres)
 }
+
+export type Severity = 'urgent' | 'below' | 'ok' | 'unsampled'
+
+/**
+ * For colouring fields on the map. "Urgent" means a priority of 0.75 or more,
+ * i.e. three quarters of a target range short in total.
+ */
+export function severityOf(s: FieldSummary): Severity {
+  if (s.samples.length === 0) return 'unsampled'
+  if (s.needs.length === 0) return 'ok'
+  return s.score >= URGENT_SCORE ? 'urgent' : 'below'
+}
+
+export const URGENT_SCORE = 0.75
