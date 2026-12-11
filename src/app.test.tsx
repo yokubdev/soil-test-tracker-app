@@ -26,7 +26,7 @@ it('imports the lab file, then places a row from the review list', async () => {
   const user = userEvent.setup()
   renderAt('/import')
 
-  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
   expect(await screen.findByText(/54 rows:/)).toBeTruthy()
   expect(screen.getByText(/No usable GPS point/)).toBeTruthy()
 
@@ -45,8 +45,9 @@ it('imports the lab file, then places a row from the review list', async () => {
 it('ranks fields on the needs attention page', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
   await user.click(screen.getByRole('link', { name: 'Needs attention' }))
+  await screen.findByRole('heading', { name: /Needs attention · Fall 2026/ })
 
   const rows = (await screen.findAllByRole('row')).slice(1).map((r) => within(r).getAllByRole('cell')[1].textContent)
   expect(rows).toEqual(['Schoolhouse', 'Home Place', 'Mill Lot', 'Creek Bottom', 'North 40'])
@@ -55,7 +56,7 @@ it('ranks fields on the needs attention page', async () => {
 it('lists fields with low spots separately from the ranked list', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
 
   // One low pH sample on Ridge: the field average stays on target.
   const { data, dispatch } = useAppStore.getState()
@@ -78,7 +79,7 @@ it('lists fields with low spots separately from the ranked list', async () => {
 it('restores a backup after a reset', async () => {
   const user = userEvent.setup()
   renderAt('/import')
-  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
   const backup = createBackup(useAppStore.getState().data)
 
   await user.click(screen.getByRole('button', { name: 'Reset all data…' }))
