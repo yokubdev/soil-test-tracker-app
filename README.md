@@ -79,7 +79,6 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 - Application rate suggestions (lime by buffer pH, P/K build-up) once Harrow confirms which university guide tables they use.
 - Year-over-year trends per field once there's more than one season.
 - Browser end-to-end tests (Playwright) for the map and dialogs, which jsdom can't exercise well.
-- Code-split the main bundle (~600 kB); Leaflet is already loaded only when a map is shown.
 
 ## Layout
 
