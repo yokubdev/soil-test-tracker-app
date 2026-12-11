@@ -9,7 +9,7 @@ React + TypeScript + Vite, shadcn/ui components, Leaflet for the map. Data is ke
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # unit tests for import, matching and ranking
+npm test           # unit + UI tests (vitest, Testing Library)
 npm run build      # static build in dist/
 ```
 
@@ -42,7 +42,16 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
 | Acres missing from the boundaries file | Calculated from the boundary geometry. |
 | BOM at the start of the file, CRLF line endings | Handled by the parser. Columns are found by name, so a reordered or renamed column (e.g. `Lab Number`, `P (ppm)`) still works. |
 
-Rows that can't be read (text in a number column, impossible pH, no lab number, no pH/P/K at all) also go to review with the reason rather than disappearing.
+Rows that can't be read (text in a number column, impossible values like pH 65, no lab number, no pH/P/K at all) also go to review with the reason rather than disappearing.
+
+Things that aren't in this file but are common in lab exports, handled anyway:
+
+- **Latitude/longitude swapped, or a dropped minus sign** – if the point is outside every field but a corrected point lands inside one, the row goes to review with the correction and that field suggested.
+- **A title line above the column headers** – the header row is found by its column names; the lines above are listed on the import screen.
+- **The lab re-sends a lab number with corrected values** – it goes to review showing what changed; placing it replaces the earlier result. Re-importing an unchanged file is still a no-op, even if the office has since edited a sample (we compare against what the lab originally sent).
+- **Deleted samples** stay deleted when the same file is imported again.
+
+After a sample is moved or edited its notes are rebuilt, and placing a sample on a field its GPS point isn't in shows how far away it is, before and after.
 
 ## How "needs attention" is ranked
 
@@ -67,15 +76,18 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 - Shared storage (a small backend or a hosted DB) so more than one computer sees the same data, with sign-in. Right now each browser has its own copy.
 - Upload updated field boundaries from the mapping program, and re-check samples against them.
 - Export the needs-attention list to CSV/PDF for the samplers and spreadsheets.
+- Backup/restore of the data as a file; localStorage holds roughly 5 MB, which is several seasons for 400 fields but not unlimited.
 - Application rate suggestions (lime by buffer pH, P/K build-up) once Harrow confirms which university guide tables they use.
 - Year-over-year trends per field once there's more than one season.
-- Component tests for the review and edit flows.
+- Browser end-to-end tests (Playwright) for the map and dialogs, which jsdom can't exercise well.
+- Code-split the main bundle (~600 kB); Leaflet is already loaded only when a map is shown.
 
 ## Layout
 
 ```
 src/lib/domain/   import, matching, targets and ranking: plain TypeScript, unit tested
-src/lib/store.tsx app state + localStorage
+src/lib/state.ts  app state reducer (unit tested)
+src/lib/store.tsx React context + localStorage
 src/pages/        one file per screen
 src/components/   map, sample actions, shared bits; ui/ is shadcn/ui
 sample-data/      the files the client sent
