@@ -36,6 +36,9 @@ export function AttentionPage() {
 
   const ranked = needsAttention(sampled, filter === 'all' ? undefined : filter)
   const unsampled = summaries.length - sampled.length
+  const lowSpots = sampled
+    .flatMap((s) => s.lowSpots.map((n) => ({ summary: s, nutrient: n })))
+    .filter(({ nutrient }) => filter === 'all' || nutrient === filter)
 
   return (
     <>
@@ -129,6 +132,39 @@ export function AttentionPage() {
           </TableBody>
         </Table>
       </Card>
+
+      {lowSpots.length > 0 && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-base">On target on average, but with low spots</CardTitle>
+            <CardDescription>
+              These fields don't need a whole-field application, but some samples came back low. Worth a look before
+              spreading, especially with variable-rate equipment.
+            </CardDescription>
+          </CardHeader>
+          <Table>
+            <TableBody>
+              {lowSpots.map(({ summary: s, nutrient: n }) => (
+                <TableRow key={`${s.field.id}-${n}`}>
+                  <TableCell className="font-medium">
+                    <Link to={`/fields/${s.field.id}`} className="hover:underline">
+                      {s.field.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{s.field.grower}</TableCell>
+                  <TableCell>
+                    <NeedBadge nutrient={n} />
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {s.nutrients[n].samplesBelow} of {s.nutrients[n].samplesWithValue} samples below target, lowest{' '}
+                    <Value m={s.nutrients[n].min} nutrient={n} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
 
       {unsampled > 0 && (
         <p className="mb-6 text-sm text-muted-foreground">

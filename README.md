@@ -21,7 +21,7 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
   - on a field,
   - on the **To review** list (with a suggested field where we can make one), or
   - skipped because that lab number is already in the tracker (so importing the same file twice is safe).
-- **Needs attention** – fields below target this season, ranked (rule below). Filter by lime / phosphorus / potash.
+- **Needs attention** – fields below target this season, ranked (rule below). Filter by lime / phosphorus / potash. Fields that are fine on average but have some low samples are listed separately as "low spots", so a single bad corner isn't hidden by the average.
 - **Fields** – map and table of every field. Each field page shows grower, acres, averages vs. targets, how many samples are low, a map of the sample points, and every sample's results with low values in red.
 - **Fixing mistakes** – edit a sample's results, move it to another field, or delete it (with undo). Edits and moves are recorded on the sample.
 - **To review** – place a row on a field in one click, or dismiss it. Dismissed rows stay visible under the Dismissed tab.

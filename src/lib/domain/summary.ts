@@ -24,6 +24,8 @@ export interface NutrientSummary {
   status: Status
   samplesBelow: number
   samplesWithValue: number
+  min: Measured | null
+  max: Measured | null
   shortfall: number
 }
 
@@ -32,13 +34,24 @@ export interface FieldSummary {
   samples: Sample[]
   nutrients: Record<Nutrient, NutrientSummary>
   needs: Nutrient[]
+  /** On target on average, but with some samples below: worth a look, e.g. for variable-rate application. */
+  lowSpots: Nutrient[]
   score: number
 }
 
 export function summarizeNutrient(samples: Sample[], nutrient: Nutrient): NutrientSummary {
   const values = samples.map((s) => resultFor(s, nutrient)).filter((m): m is Measured => m != null)
   if (values.length === 0)
-    return { nutrient, average: null, status: 'unknown', samplesBelow: 0, samplesWithValue: 0, shortfall: 0 }
+    return {
+      nutrient,
+      average: null,
+      status: 'unknown',
+      samplesBelow: 0,
+      samplesWithValue: 0,
+      min: null,
+      max: null,
+      shortfall: 0,
+    }
   const mean = values.reduce((sum, m) => sum + m.value, 0) / values.length
   const censored = values.some((m) => m.qualifier === '<')
   const average: Measured = { value: round(mean, nutrient === 'pH' ? 2 : 1), ...(censored && { qualifier: '<' }) }
@@ -49,6 +62,8 @@ export function summarizeNutrient(samples: Sample[], nutrient: Nutrient): Nutrie
     status,
     samplesBelow: values.filter((m) => statusOf(m, nutrient) === 'below').length,
     samplesWithValue: values.length,
+    min: values.reduce((a, b) => (b.value < a.value ? b : a)),
+    max: values.reduce((a, b) => (b.value > a.value ? b : a)),
     shortfall: status === 'below' ? shortfall(average.value, nutrient) : 0,
   }
 }
@@ -59,8 +74,9 @@ export function summarizeField(field: Field, samples: Sample[]): FieldSummary {
     NutrientSummary
   >
   const needs = NUTRIENTS.filter((n) => nutrients[n].status === 'below')
+  const lowSpots = NUTRIENTS.filter((n) => !needs.includes(n) && nutrients[n].samplesBelow > 0)
   const score = needs.reduce((sum, n) => sum + nutrients[n].shortfall, 0)
-  return { field, samples, nutrients, needs, score }
+  return { field, samples, nutrients, needs, lowSpots, score }
 }
 
 /**

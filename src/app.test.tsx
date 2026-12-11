@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it } from 'vitest'
@@ -49,4 +49,20 @@ it('ranks fields on the needs attention page', async () => {
 
   const rows = (await screen.findAllByRole('row')).slice(1).map((r) => within(r).getAllByRole('cell')[1].textContent)
   expect(rows).toEqual(['Schoolhouse', 'Home Place', 'Mill Lot', 'Creek Bottom', 'North 40'])
+})
+
+it('lists fields with low spots separately from the ranked list', async () => {
+  const user = userEvent.setup()
+  renderAt('/import')
+  await user.click(screen.getByRole('button', { name: 'Use the fall 2026 file' }))
+
+  // One low pH sample on Ridge: the field average stays on target.
+  const { data, dispatch } = useAppStore.getState()
+  const ridge = data.samples.find((s) => s.labNo === 'L2641039')!
+  act(() => dispatch({ type: 'editResults', sampleId: ridge.id, results: { ...ridge.results, pH: { value: 5.8 } }, detail: '' }))
+
+  await user.click(screen.getByRole('link', { name: 'Needs attention' }))
+  const card = (await screen.findByText(/but with low spots/)).closest('[class*="rounded"]') as HTMLElement
+  expect(within(card).getByText('Ridge')).toBeTruthy()
+  expect(within(card).getByText(/1 of 9 samples below target/)).toBeTruthy()
 })

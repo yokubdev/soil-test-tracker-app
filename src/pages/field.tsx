@@ -66,6 +66,11 @@ export function FieldPage() {
                   <div className="mt-1 text-2xl">
                     <Value m={s.average} nutrient={n} />
                   </div>
+                  {s.samplesWithValue > 1 && (
+                    <div className="text-xs text-muted-foreground">
+                      range <Value m={s.min} nutrient={n} />–<Value m={s.max} nutrient={n} />
+                    </div>
+                  )}
                   <div className="text-xs text-muted-foreground">
                     {s.samplesWithValue === 0
                       ? 'No results'
