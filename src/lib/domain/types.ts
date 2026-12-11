@@ -65,6 +65,7 @@ export type ReviewReason =
   | 'ambiguous-location'
   | 'duplicate-lab-no'
   | 'changed-resend'
+  | 'field-removed'
   | 'superseded'
   | 'unreadable'
   | 'no-results'

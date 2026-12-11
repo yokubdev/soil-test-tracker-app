@@ -110,6 +110,14 @@ describe('app state', () => {
     expect(state).toEqual(backup)
   })
 
+  it('replaces field boundaries and re-places GPS samples', () => {
+    const renamed = state.fields.map((f) =>
+      f.name === 'Ridge' ? { ...f, id: 'whitlow-family-farm--ridge-west', name: 'Ridge West' } : f,
+    )
+    state = reducer(state, { type: 'replaceBoundaries', fields: renamed })
+    expect(state.samples.filter((s) => s.fieldId === 'whitlow-family-farm--ridge-west')).toHaveLength(9)
+  })
+
   it('reset keeps the field boundaries', () => {
     state = reducer(state, { type: 'reset' })
     expect(state.samples).toHaveLength(0)

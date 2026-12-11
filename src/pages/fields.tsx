@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FieldMap } from '@/components/lazy-map'
+import { BoundaryUpload } from '@/components/boundary-upload'
 import { PageHeader } from '@/components/layout'
 import { NeedBadge, Value } from '@/components/values'
 import { Card } from '@/components/ui/card'
@@ -18,7 +19,9 @@ export function FieldsPage() {
 
   return (
     <>
-      <PageHeader title="Fields" />
+      <PageHeader title="Fields">
+        <BoundaryUpload />
+      </PageHeader>
       <Card className="mb-6 overflow-hidden">
         <FieldMap
           fields={data.fields}
