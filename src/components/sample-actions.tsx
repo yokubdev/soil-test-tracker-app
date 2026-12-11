@@ -13,8 +13,21 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DistanceWarning } from '@/components/distance-warning'
@@ -33,7 +46,12 @@ export function SampleActions({ sample }: { sample: Sample }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label={`Actions for ${sample.sampleId || sample.labNo}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label={`Actions for ${sample.sampleId || sample.labNo}`}
+          >
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
@@ -79,9 +97,9 @@ function EditDialog({ sample, onClose }: { sample: Sample; onClose: () => void }
   const rangeErrors = invalid.length ? [] : validateResults(next)
 
   const save = () => {
-    const changes = EDITABLE.filter(({ key }) => formatMeasured(next[key], 2) !== formatMeasured(sample.results[key], 2)).map(
-      ({ key, label }) => `${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(next[key])}`,
-    )
+    const changes = EDITABLE.filter(
+      ({ key }) => formatMeasured(next[key], 2) !== formatMeasured(sample.results[key], 2),
+    ).map(({ key, label }) => `${label} ${formatMeasured(sample.results[key])} → ${formatMeasured(next[key])}`)
     if (changes.length) {
       dispatch({ type: 'editResults', sampleId: sample.id, results: next, detail: changes.join(', ') })
       toast.success(`Updated ${sample.sampleId || sample.labNo}`, { description: changes.join(', ') })
@@ -192,7 +210,10 @@ function DeleteDialog({ sample, onClose }: { sample: Sample; onClose: () => void
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+          <AlertDialogAction
+            onClick={remove}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

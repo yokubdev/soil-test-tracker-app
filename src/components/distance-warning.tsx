@@ -4,7 +4,13 @@ import { gpsDistanceNote } from '@/lib/state'
 import { useData } from '@/lib/store'
 
 /** Shown before a sample is placed on a field its GPS point isn't in. */
-export function DistanceWarning({ fieldId, point }: { fieldId: string | undefined; point: Pick<Sample, 'lat' | 'lng'> }) {
+export function DistanceWarning({
+  fieldId,
+  point,
+}: {
+  fieldId: string | undefined
+  point: Pick<Sample, 'lat' | 'lng'>
+}) {
   const data = useData()
   const field = data.fields.find((f) => f.id === fieldId)
   const note = field && gpsDistanceNote(field, point)

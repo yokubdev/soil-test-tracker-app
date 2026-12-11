@@ -24,7 +24,9 @@ export function AttentionPage() {
         <PageHeader title="Needs attention" />
         <Card>
           <CardContent className="flex flex-col items-start gap-3 py-10">
-            <p className="text-muted-foreground">No lab results yet. Import the lab's file to see which fields need lime, phosphorus or potash.</p>
+            <p className="text-muted-foreground">
+              No lab results yet. Import the lab's file to see which fields need lime, phosphorus or potash.
+            </p>
             <Button asChild>
               <Link to="/import">Import lab results</Link>
             </Button>
@@ -47,7 +49,10 @@ export function AttentionPage() {
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {NUTRIENTS.map((n) => {
           const list = sampled.filter((s) => s.needs.includes(n))
-          const acres = round(list.reduce((sum, s) => sum + s.field.acres, 0), 0)
+          const acres = round(
+            list.reduce((sum, s) => sum + s.field.acres, 0),
+            0,
+          )
           return (
             <button
               key={n}
@@ -168,8 +173,8 @@ export function AttentionPage() {
 
       {unsampled > 0 && (
         <p className="mb-6 text-sm text-muted-foreground">
-          {unsampled} field{unsampled > 1 ? 's have' : ' has'} no samples this season and {unsampled > 1 ? 'are' : 'is'} not
-          listed.
+          {unsampled} field{unsampled > 1 ? 's have' : ' has'} no samples this season and {unsampled > 1 ? 'are' : 'is'}{' '}
+          not listed.
         </p>
       )}
 
@@ -180,8 +185,8 @@ export function AttentionPage() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-relaxed">
           <p>
-            Each field is judged on the <strong>average</strong> of its samples this season. A field needs lime, phosphorus
-            or potash when that average is below the bottom of the target range.
+            Each field is judged on the <strong>average</strong> of its samples this season. A field needs lime,
+            phosphorus or potash when that average is below the bottom of the target range.
           </p>
           <p>
             To compare pH with P and K, we measure how far below target a field is against the size of the target range

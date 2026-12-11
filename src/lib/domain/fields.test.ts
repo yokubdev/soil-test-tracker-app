@@ -6,7 +6,14 @@ const fields = fieldsFromGeoJSON(JSON.parse(readFileSync('sample-data/fields.geo
 
 describe('fieldsFromGeoJSON', () => {
   it('loads every boundary and computes acres', () => {
-    expect(fields.map((f) => f.name)).toEqual(['North 40', 'Creek Bottom', 'Home Place', 'Mill Lot', 'Ridge', 'Schoolhouse'])
+    expect(fields.map((f) => f.name)).toEqual([
+      'North 40',
+      'Creek Bottom',
+      'Home Place',
+      'Mill Lot',
+      'Ridge',
+      'Schoolhouse',
+    ])
     // "North 40" should come out close to 40 acres.
     expect(fields[0].acres).toBeGreaterThan(38)
     expect(fields[0].acres).toBeLessThan(43)

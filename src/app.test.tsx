@@ -59,7 +59,14 @@ it('lists fields with low spots separately from the ranked list', async () => {
   // One low pH sample on Ridge: the field average stays on target.
   const { data, dispatch } = useAppStore.getState()
   const ridge = data.samples.find((s) => s.labNo === 'L2641039')!
-  act(() => dispatch({ type: 'editResults', sampleId: ridge.id, results: { ...ridge.results, pH: { value: 5.8 } }, detail: '' }))
+  act(() =>
+    dispatch({
+      type: 'editResults',
+      sampleId: ridge.id,
+      results: { ...ridge.results, pH: { value: 5.8 } },
+      detail: '',
+    }),
+  )
 
   await user.click(screen.getByRole('link', { name: 'Needs attention' }))
   const card = (await screen.findByText(/but with low spots/)).closest('[class*="rounded"]') as HTMLElement
