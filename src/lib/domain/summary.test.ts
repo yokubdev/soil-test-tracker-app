@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Field, Measured, Sample } from './types'
-import { needsAttention, summarizeField, summarizeNutrient } from './summary'
+import { fieldTrend, needsAttention, seasonOf, seasons, summarizeField, summarizeNutrient } from './summary'
 import { shortfall, statusOf } from './targets'
 
 const field = (name: string, acres: number): Field => ({
@@ -100,5 +100,40 @@ describe('needsAttention', () => {
 
   it('filters to one nutrient', () => {
     expect(needsAttention(summaries, 'pH').map((s) => s.field.name)).toEqual(['Small'])
+  })
+})
+
+describe('seasons', () => {
+  const on = (date: string | null, pH = 6.5) => ({ ...sample('f', pH, 40, 150), dateSampled: date, reportDate: null })
+
+  it('splits the year into spring and fall by sampling month', () => {
+    expect(seasonOf(on('2026-10-03'))).toBe('Fall 2026')
+    expect(seasonOf(on('2027-04-12'))).toBe('Spring 2027')
+    expect(seasonOf(on('2026-07-01'))).toBe('Fall 2026')
+    expect(seasonOf(on(null))).toBe('Undated')
+  })
+
+  it('falls back to the report date when the sampling date is missing', () => {
+    expect(seasonOf({ ...on(null), reportDate: '2025-11-02' })).toBe('Fall 2025')
+  })
+
+  it('orders seasons newest first, not alphabetically', () => {
+    const list = seasons([on('2026-10-01'), on('2027-03-01'), on('2025-10-01'), on(null), on('2026-04-01')])
+    expect(list).toEqual(['Spring 2027', 'Fall 2026', 'Spring 2026', 'Fall 2025', 'Undated'])
+  })
+})
+
+describe('fieldTrend', () => {
+  const on = (date: string, pH: number) => ({ ...sample('f', pH, 40, 150), dateSampled: date })
+
+  it('averages each season, oldest first, and skips undated samples', () => {
+    const trend = fieldTrend([
+      on('2026-10-01', 6.4),
+      on('2026-10-02', 6.6),
+      on('2024-10-01', 5.8),
+      { ...on('2025-01-01', 9), dateSampled: null, reportDate: null },
+    ])
+    expect(trend.map((p) => p.season)).toEqual(['Fall 2024', 'Fall 2026'])
+    expect(trend[1]).toMatchObject({ samples: 2, pH: { value: 6.5 } })
   })
 })

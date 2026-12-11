@@ -92,3 +92,17 @@ it('restores a backup after a reset', async () => {
   await user.click(screen.getByRole('button', { name: 'Restore' }))
   expect(useAppStore.getState().data.samples).toHaveLength(51)
 })
+
+it('shows a second season as a trend on the field page', async () => {
+  const user = userEvent.setup()
+  renderAt('/import')
+  await user.click(await screen.findByRole('button', { name: 'Use the fall 2026 file' }))
+  await screen.findByText(/54 rows:/)
+  await user.click(screen.getByRole('button', { name: 'Add a demo 2024 season' }))
+  await screen.findByText(/52 rows:/)
+  cleanup()
+
+  const millLot = useAppStore.getState().data.fields.find((f) => f.name === 'Mill Lot')!
+  renderAt(`/fields/${millLot.id}`)
+  expect(await screen.findByRole('img', { name: /^pH by season: Fall 2024 5\.\d+, Fall 2026 5\.8/ })).toBeTruthy()
+})

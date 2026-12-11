@@ -25,6 +25,7 @@ The field boundaries (`fields.geojson`) are bundled. On the Import page, either 
 - **Fields** – map and table of every field. **Update boundaries** takes a new GeoJSON export from the mapping program, previews what changes (new, redrawn and removed fields, samples that move), then re-places GPS samples. Samples placed by hand stay put, and anything that no longer fits goes to review. Each field page shows grower, acres, averages vs. targets, how many samples are low, a map of the sample points, and every sample's results with low values in red.
 - **Export** – the needs-attention list (as filtered) and each field's samples download as CSV that opens cleanly in Excel.
 - **Fixing mistakes** – edit a sample's results, move it to another field, or delete it (with undo). Edits and moves are recorded on the sample.
+- **Seasons and trends** – imports add up over the years. The sidebar picks which season every page shows (latest by default), and each field page charts the field average of pH, P and K per season against the target band. `sample-data/demo_fall_2024.csv` is a made-up earlier season for trying this out ("Add a demo 2024 season" on the import page).
 - **Backup and restore** – download all data as a JSON file and restore it later or on another computer. The import screen shows how much of the browser's ~5 MB storage is used.
 - **To review** – place a row on a field in one click, or dismiss it. Dismissed rows stay visible under the Dismissed tab.
 
@@ -70,14 +71,14 @@ This is a judgement call and easy to change (`needsAttention` in `src/lib/domain
 - 2 lb/A = 1 ppm for their lab and sampling depth.
 - Field averages are the right basis for a whole-field recommendation (rather than, say, "any sample below target" or zone management).
 - A later report for the same Sample ID replaces the earlier one.
-- A season is the year the sample was taken ("Fall 2026").
+- A season comes from the sampling month: January–June is spring, July–December is fall ("Spring 2027", "Fall 2026"). Each year can have both.
 - The brief mentions "a few answers we usually give", but they weren't in the PDF I received.
 
 ## What I'd do next
 
 - Shared storage (a small backend or a hosted DB) so more than one computer sees the same data, with sign-in. Right now each browser has its own copy.
 - Application rate suggestions (lime by buffer pH, P/K build-up) once Harrow confirms which university guide tables they use.
-- Year-over-year trends per field once there's more than one season.
+- Keep a boundary version per season, so a field that is split or merged later doesn't re-place older samples.
 - Browser end-to-end tests (Playwright) for the map and dialogs, which jsdom can't exercise well.
 
 ## Layout
