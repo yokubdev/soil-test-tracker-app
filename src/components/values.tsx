@@ -1,25 +1,48 @@
-import { Badge } from '@/components/ui/badge'
+import type { ReactNode } from 'react'
 import { needLabel, statusOf, targetText, type Status } from '@/lib/domain/targets'
 import type { Measured, Nutrient } from '@/lib/domain/types'
 import { formatMeasured } from '@/lib/domain/units'
 import { cn } from '@/lib/utils'
 
-const NEED_STYLE: Record<Nutrient, string> = {
-  pH: 'border-lime-need/40 bg-lime-need/10 text-lime-need',
-  P: 'border-phos-need/40 bg-phos-need/10 text-phos-need',
-  K: 'border-potash-need/40 bg-potash-need/10 text-potash-need',
-}
+const TONE = {
+  lime: 'border-blue-200 bg-blue-50 text-blue-800',
+  phos: 'border-orange-200 bg-orange-50 text-orange-800',
+  potash: 'border-violet-200 bg-violet-50 text-violet-800',
+  red: 'border-red-200 bg-red-50 text-red-800',
+  amber: 'border-amber-200 bg-amber-50 text-amber-800',
+  orange: 'border-orange-200 bg-orange-50 text-orange-800',
+  green: 'border-green-200 bg-green-50 text-green-800',
+  gray: 'border-zinc-200 bg-zinc-100 text-zinc-700',
+} as const
 
-export function NeedBadge({ nutrient }: { nutrient: Nutrient }) {
+export type Tone = keyof typeof TONE
+
+/** Small rounded label, as used for needs, statuses and review reasons. */
+export function Chip({ tone, className, children }: { tone: Tone; className?: string; children: ReactNode }) {
   return (
-    <Badge variant="outline" className={cn('font-medium', NEED_STYLE[nutrient])}>
-      {needLabel(nutrient)}
-    </Badge>
+    <span
+      className={cn(
+        'inline-flex items-center whitespace-nowrap rounded-full border px-2 py-px text-xs font-medium',
+        TONE[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
   )
 }
 
+const NEED_TONE: Record<Nutrient, Tone> = { pH: 'lime', P: 'phos', K: 'potash' }
+
+export function NeedBadge({ nutrient }: { nutrient: Nutrient }) {
+  return <Chip tone={NEED_TONE[nutrient]}>{needLabel(nutrient)}</Chip>
+}
+
+/** Square swatch in the need's colour, for KPI cards and legends. */
+export const NEED_SWATCH: Record<Nutrient, string> = { pH: 'bg-blue-700', P: 'bg-orange-700', K: 'bg-violet-700' }
+
 const STATUS_STYLE: Record<Status, string> = {
-  below: 'font-semibold text-destructive',
+  below: 'font-semibold text-red-700',
   within: '',
   above: 'text-muted-foreground',
   unknown: 'text-muted-foreground',
