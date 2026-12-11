@@ -61,6 +61,25 @@ describe('summarizeNutrient', () => {
   })
 })
 
+describe('low spots', () => {
+  it('flags a nutrient whose average is fine but has low samples', () => {
+    const s = summarizeField(field('Patchy', 10), [
+      sample('Patchy', 6.0, 40, 140),
+      sample('Patchy', 6.6, 40, 140),
+      sample('Patchy', 6.6, 40, 140),
+    ])
+    expect(s.needs).toEqual([])
+    expect(s.lowSpots).toEqual(['pH'])
+    expect(s.nutrients.pH).toMatchObject({ min: { value: 6.0 }, max: { value: 6.6 }, samplesBelow: 1 })
+  })
+
+  it('does not double-count a nutrient the field already needs', () => {
+    const s = summarizeField(field('Low', 10), [sample('Low', 5.8, 40, 140)])
+    expect(s.needs).toEqual(['pH'])
+    expect(s.lowSpots).toEqual([])
+  })
+})
+
 describe('needsAttention', () => {
   const big = field('Big', 80)
   const small = field('Small', 20)
